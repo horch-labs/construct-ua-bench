@@ -1,0 +1,745 @@
+{
+  "data": {
+    "awardID": "d0fbb19d3b274eafaa25e7f5a01cc420",
+    "contractID": "UA-2026-01-05-002687-a-b1",
+    "contractNumber": "6",
+    "dateSigned": "2026-01-09T00:00:00+02:00",
+    "date": "2026-01-12T08:41:13.532893+02:00",
+    "dateModified": "2026-11-25T21:40:27.234505+02:00",
+    "dateCreated": "2026-01-08T16:39:36.382901+02:00",
+    "items": [
+      {
+        "id": "facd96694f6952ddac307ac66f2b15d3",
+        "description": "Сир кисломолочний 9%, ДЕРАЖНЯ, 1000г",
+        "quantity": 0.0,
+        "classification": {
+          "description": "Сирні продукти",
+          "scheme": "ДК021",
+          "id": "15540000-5"
+        },
+        "unit": {
+          "name": "кілограм",
+          "code": "KGM"
+        },
+        "deliveryAddress": {
+          "streetAddress": "вул. Львівське шосе, 47/3",
+          "locality": "місто Хмельницький",
+          "region": "Хмельницька область",
+          "postalCode": "29016",
+          "countryName": "Україна"
+        },
+        "deliveryDate": {
+          "endDate": "2026-12-31T16:00:00+02:00"
+        },
+        "attributes": [
+          {
+            "name": "Характеристики не суперечать ДСТУ 4554",
+            "values": [
+              "так"
+            ]
+          },
+          {
+            "name": "Пакування",
+            "values": [
+              "пет-пакет"
+            ]
+          },
+          {
+            "name": "Масова частка жиру",
+            "unit": {
+              "name": "відсоток",
+              "code": "P1"
+            },
+            "value": 9
+          },
+          {
+            "name": "Маса нетто",
+            "unit": {
+              "name": "грам",
+              "code": "GRM"
+            },
+            "value": 1000
+          },
+          {
+            "name": "Добавки",
+            "values": [
+              "ні"
+            ]
+          },
+          {
+            "name": "Бренд",
+            "values": [
+              "ДЕРАЖНЯ"
+            ]
+          },
+          {
+            "name": "Безлактозний",
+            "value": false
+          }
+        ],
+        "product": "0c89a1a2398e49a682e6af3c814fe75e",
+        "category": "feec2841cd38474eb056466f91ce355c"
+      },
+      {
+        "id": "d8aaa079739a72972a0cf9bec0b611bc",
+        "description": "Сир кисломолочний 9%, ДЕРАЖНЯ, 1000г",
+        "quantity": 4.7458,
+        "classification": {
+          "description": "Сирні продукти",
+          "scheme": "ДК021",
+          "id": "15540000-5"
+        },
+        "unit": {
+          "name": "кілограм",
+          "value": {
+            "amount": 147.5,
+            "currency": "UAH",
+            "valueAddedTaxIncluded": false
+          },
+          "code": "KGM"
+        },
+        "deliveryAddress": {
+          "streetAddress": "вул. Львівське шосе, 47/3",
+          "locality": "місто Хмельницький",
+          "region": "Хмельницька область",
+          "postalCode": "29016",
+          "countryName": "Україна"
+        },
+        "deliveryDate": {
+          "endDate": "2026-12-31T16:00:00+02:00"
+        },
+        "attributes": [
+          {
+            "name": "Характеристики не суперечать ДСТУ 4554",
+            "values": [
+              "так"
+            ]
+          },
+          {
+            "name": "Пакування",
+            "values": [
+              "пет-пакет"
+            ]
+          },
+          {
+            "name": "Масова частка жиру",
+            "unit": {
+              "name": "відсоток",
+              "code": "P1"
+            },
+            "value": 9
+          },
+          {
+            "name": "Маса нетто",
+            "unit": {
+              "name": "грам",
+              "code": "GRM"
+            },
+            "value": 1000
+          },
+          {
+            "name": "Добавки",
+            "values": [
+              "ні"
+            ]
+          },
+          {
+            "name": "Бренд",
+            "values": [
+              "ДЕРАЖНЯ"
+            ]
+          },
+          {
+            "name": "Безлактозний",
+            "value": false
+          }
+        ]
+      },
+      {
+        "id": "3e65924203757c415e60f49d3a6454d9",
+        "description": "Сир кисломолочний 9%, ДСТУ 4554, 1 кг",
+        "quantity": 473.8,
+        "classification": {
+          "description": "Сирні продукти",
+          "scheme": "ДК021",
+          "id": "15540000-5"
+        },
+        "unit": {
+          "name": "кілограм",
+          "value": {
+            "amount": 140.0,
+            "currency": "UAH",
+            "valueAddedTaxIncluded": false
+          },
+          "code": "KGM"
+        },
+        "deliveryAddress": {
+          "streetAddress": "вул. Львівське шосе, 47/3",
+          "locality": "місто Хмельницький",
+          "region": "Хмельницька область",
+          "postalCode": "29016",
+          "countryName": "Україна"
+        },
+        "deliveryDate": {
+          "endDate": "2026-12-31T16:00:00+02:00"
+        },
+        "attributes": [
+          {
+            "name": "Масова частка жиру",
+            "unit": {
+              "name": "відсоток",
+              "code": "P1"
+            },
+            "value": 9
+          },
+          {
+            "name": "Відповідність ДСТУ 4554",
+            "value": true
+          },
+          {
+            "name": "Добавки",
+            "value": false
+          },
+          {
+            "name": "Безлактозний",
+            "value": false
+          }
+        ],
+        "product": "55fc90da448b416c91d2522c2025bb58",
+        "category": "15540000-198750-40996564"
+      },
+      {
+        "id": "73f7b3a4b2d65b7e2dd3356c443f024e",
+        "description": "Сир кисломолочний 9%, ДСТУ 4554, 1 кг",
+        "quantity": 588.66441,
+        "classification": {
+          "description": "Сирні продукти",
+          "scheme": "ДК021",
+          "id": "15540000-5"
+        },
+        "unit": {
+          "name": "кілограм",
+          "value": {
+            "amount": 147.5,
+            "currency": "UAH",
+            "valueAddedTaxIncluded": false
+          },
+          "code": "KGM"
+        },
+        "deliveryAddress": {
+          "streetAddress": "вул. Львівське шосе, 47/3",
+          "locality": "місто Хмельницький",
+          "region": "Хмельницька область",
+          "postalCode": "29016",
+          "countryName": "Україна"
+        },
+        "deliveryDate": {
+          "endDate": "2026-12-31T16:00:00+02:00"
+        },
+        "attributes": [
+          {
+            "name": "Масова частка жиру",
+            "unit": {
+              "name": "відсоток",
+              "code": "P1"
+            },
+            "value": 9
+          },
+          {
+            "name": "Відповідність ДСТУ 4554",
+            "value": true
+          },
+          {
+            "name": "Добавки",
+            "value": false
+          },
+          {
+            "name": "Безлактозний",
+            "value": false
+          }
+        ]
+      },
+      {
+        "id": "7d0942318b3564389020789067e7cbc2",
+        "description": "Сир твердий 50%, ДСТУ 6003/ДСТУ 4421, 1 кг",
+        "quantity": 314.69,
+        "classification": {
+          "description": "Сирні продукти",
+          "scheme": "ДК021",
+          "id": "15540000-5"
+        },
+        "unit": {
+          "name": "кілограм",
+          "value": {
+            "amount": 240.0,
+            "currency": "UAH",
+            "valueAddedTaxIncluded": false
+          },
+          "code": "KGM"
+        },
+        "deliveryAddress": {
+          "streetAddress": "вул. Львівське шосе, 47/3",
+          "locality": "місто Хмельницький",
+          "region": "Хмельницька область",
+          "postalCode": "29016",
+          "countryName": "Україна"
+        },
+        "deliveryDate": {
+          "endDate": "2026-12-31T16:00:00+02:00"
+        },
+        "attributes": [
+          {
+            "name": "Добавки",
+            "values": [
+              "без добавок"
+            ]
+          },
+          {
+            "name": "Масова частка жиру",
+            "unit": {
+              "name": "відсоток",
+              "code": "P1"
+            },
+            "value": 50
+          },
+          {
+            "name": "Характеристики не суперечать ДСТУ 6003 (ДСТУ 4421)",
+            "values": [
+              "так"
+            ]
+          },
+          {
+            "name": "Безлактозний",
+            "value": false
+          }
+        ],
+        "product": "f46fd6cb0a594401843a478716372972",
+        "category": "06f2fe30b21e4c109640c8eaffc13d64"
+      },
+      {
+        "id": "11b5cfe8c56a31ca092dd504ea1778de",
+        "description": "Сир твердий 50%, ДСТУ 6003/ДСТУ 4421, 1 кг",
+        "quantity": 533.20164,
+        "classification": {
+          "description": "Сирні продукти",
+          "scheme": "ДК021",
+          "id": "15540000-5"
+        },
+        "unit": {
+          "name": "кілограм",
+          "value": {
+            "amount": 245.0,
+            "currency": "UAH",
+            "valueAddedTaxIncluded": false
+          },
+          "code": "KGM"
+        },
+        "deliveryAddress": {
+          "streetAddress": "вул. Львівське шосе, 47/3",
+          "locality": "місто Хмельницький",
+          "region": "Хмельницька область",
+          "postalCode": "29016",
+          "countryName": "Україна"
+        },
+        "deliveryDate": {
+          "endDate": "2026-12-31T16:00:00+02:00"
+        },
+        "attributes": [
+          {
+            "name": "Добавки",
+            "values": [
+              "без добавок"
+            ]
+          },
+          {
+            "name": "Масова частка жиру",
+            "unit": {
+              "name": "відсоток",
+              "code": "P1"
+            },
+            "value": 50
+          },
+          {
+            "name": "Характеристики не суперечать ДСТУ 6003 (ДСТУ 4421)",
+            "values": [
+              "так"
+            ]
+          },
+          {
+            "name": "Безлактозний",
+            "value": false
+          }
+        ]
+      }
+    ],
+    "tender_id": "047e3366ec304b2e9ceec61fd011733e",
+    "owner": "netcast.com.ua",
+    "status": "active",
+    "period": {
+      "startDate": "2026-01-09T00:00:00+02:00",
+      "endDate": "2026-12-31T23:59:59+02:00"
+    },
+    "buyer": {
+      "name": "КОМУНАЛЬНИЙ ЗАКЛАД ЗАГАЛЬНОЇ СЕРЕДНЬОЇ ОСВІТИ \"ГІМНАЗІЯ №24 ХМЕЛЬНИЦЬКОЇ МІСЬКОЇ РАДИ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "25803071",
+        "legalName": "КОМУНАЛЬНИЙ ЗАКЛАД ЗАГАЛЬНОЇ СЕРЕДНЬОЇ ОСВІТИ \"ГІМНАЗІЯ №24 ХМЕЛЬНИЦЬКОЇ МІСЬКОЇ РАДИ\""
+      },
+      "address": {
+        "streetAddress": "вул. Львівське шосе, 47/3",
+        "locality": "місто Хмельницький",
+        "region": "Хмельницька область",
+        "postalCode": "29016",
+        "countryName": "Україна"
+      },
+      "kind": "general"
+    },
+    "suppliers": [
+      {
+        "name": "Товариство з обмеженою відповідальністю \"Деражнянський молочний завод\"",
+        "name_en": "Tovaristvo z obmezhenoyu vidpovidalnistyu \"Derazhnyanskii molochnii zavod\"",
+        "identifier": {
+          "scheme": "UA-EDR",
+          "id": "14146210",
+          "legalName": "Товариство з обмеженою відповідальністю \"Деражнянський молочний завод\"",
+          "legalName_en": "Tovaristvo z obmezhenoyu vidpovidalnistyu \"Derazhnyanskii molochnii zavod\""
+        },
+        "address": {
+          "streetAddress": "вул. Бориса Олійника, будинок 7",
+          "locality": "Деражня, Деражнянський район",
+          "region": "Хмельницька область",
+          "postalCode": "32200",
+          "countryName": "Україна"
+        },
+        "scale": "mid"
+      }
+    ],
+    "changes": [
+      {
+        "rationale": "Перерозподіл коштів по рахункам замовника",
+        "rationale_en": "",
+        "rationale_ru": "",
+        "rationaleTypes": [
+          "qualityImprovement"
+        ],
+        "id": "a8261f4a24f64ea3ab020323064c91d2",
+        "status": "active",
+        "date": "2026-01-29T07:48:13.720000",
+        "contractNumber": "1",
+        "dateSigned": "2026-01-28T00:00:00+02:00"
+      },
+      {
+        "rationale": "Збільшення ціни за одиницю товару",
+        "rationale_en": "",
+        "rationale_ru": "",
+        "rationaleTypes": [
+          "itemPriceChange"
+        ],
+        "id": "6f20f633c7b3490a8db13643ae23a1f3",
+        "status": "active",
+        "date": "2026-05-22T18:36:04.362000+03:00",
+        "contractNumber": "2",
+        "dateSigned": "2026-05-21T00:00:00+03:00"
+      },
+      {
+        "rationale": "перерозподіл коштів замовника по рахунках",
+        "rationale_en": "",
+        "rationale_ru": "",
+        "rationaleTypes": [
+          "qualityImprovement"
+        ],
+        "id": "f33023a9b04349e4b96f74b695af1426",
+        "status": "active",
+        "date": "2026-08-24T12:52:15.178000+03:00",
+        "contractNumber": "3",
+        "dateSigned": "2026-08-21T00:00:00+03:00"
+      },
+      {
+        "rationale": "Зменшення обсягів закупівлі,зокрема з урахуванням фактичного обсягів видатків замовника",
+        "rationale_en": "",
+        "rationale_ru": "",
+        "rationaleTypes": [
+          "volumeCuts"
+        ],
+        "contractNumber": "4",
+        "dateSigned": "2026-11-24T00:00:00+02:00",
+        "id": "f88b5d12a19b4a4cb70ee64e849ac2e5",
+        "status": "pending",
+        "date": "2026-11-25T21:40:27.235032+02:00"
+      }
+    ],
+    "documents": [
+      {
+        "confidentiality": "public",
+        "documentType": "contractSigned",
+        "title_en": "договір 6 сир.pdf",
+        "title_ru": "договір 6 сир.pdf",
+        "description": "SHA1: 196105253ec139a8a4e14dbbbfc97f44e58e26d6",
+        "id": "4131a67b1b164fa78f570b3d9c344a25",
+        "hash": "md5:ff3c29110a4d2d389e841484f826814b",
+        "title": "Договір",
+        "format": "application/pdf",
+        "url": "https://public-api.prozorro.gov.ua/api/2.5/contracts/7ad60113b9744d4184f21914e7106e9f/documents/4131a67b1b164fa78f570b3d9c344a25?download=b7ed9e938a2941908a901e21ec104ac3",
+        "documentOf": "contract",
+        "datePublished": "2026-01-12T08:40:03.604494+02:00",
+        "dateModified": "2026-01-12T08:40:03.604494+02:00"
+      },
+      {
+        "confidentiality": "public",
+        "documentType": "notice",
+        "title_en": "sign.p7s",
+        "title_ru": "sign.p7s",
+        "description": "SHA1: 38f077e5196298362bd95e2834f3a0e8e702bdad",
+        "id": "86046ba0e6ad4b5193aaacc7472c8c71",
+        "hash": "md5:6305b32d3816606dd700fa00b30c450f",
+        "title": "sign.p7s",
+        "format": "application/pkcs7-signature",
+        "url": "https://public-api.prozorro.gov.ua/api/2.5/contracts/7ad60113b9744d4184f21914e7106e9f/documents/86046ba0e6ad4b5193aaacc7472c8c71?download=5bc3dd30d0fd44b2b862eeee98d2fe52",
+        "documentOf": "contract",
+        "datePublished": "2026-01-12T08:41:11.544945+02:00",
+        "dateModified": "2026-01-12T08:41:11.544945+02:00"
+      },
+      {
+        "confidentiality": "public",
+        "documentType": "contractAnnexe",
+        "title_en": "сир на прозоро.pdf",
+        "title_ru": "сир на прозоро.pdf",
+        "description": "SHA1: 0341cd5f887a1a9b403cd8682db0ec231aa808d7",
+        "relatedItem": "a8261f4a24f64ea3ab020323064c91d2",
+        "id": "96f16bdb6ddf459bb9ab44e4f52eaac0",
+        "hash": "md5:c8305a485c1c246b8787de7632131e22",
+        "title": "ДУ 1.pdf",
+        "format": "application/pdf",
+        "url": "https://public-api.prozorro.gov.ua/api/2.5/contracts/7ad60113b9744d4184f21914e7106e9f/documents/96f16bdb6ddf459bb9ab44e4f52eaac0?download=f11b54bd703947c7af90a251ea2d94a5",
+        "documentOf": "change",
+        "datePublished": "2026-01-29T09:48:09.658965+02:00",
+        "dateModified": "2026-01-29T09:48:09.658965+02:00"
+      },
+      {
+        "confidentiality": "public",
+        "documentType": "notice",
+        "title_en": "sign.p7s",
+        "title_ru": "sign.p7s",
+        "description": "SHA1: 6af0286ccc9c6fc8cb08e267b8fee228035c2033",
+        "description_en": "",
+        "description_ru": "",
+        "id": "86046ba0e6ad4b5193aaacc7472c8c71",
+        "hash": "md5:ee51bf498ab298167ab3ca1e45232dc7",
+        "title": "sign.p7s",
+        "format": "application/pkcs7-signature",
+        "url": "https://public-api.prozorro.gov.ua/api/2.5/contracts/7ad60113b9744d4184f21914e7106e9f/documents/86046ba0e6ad4b5193aaacc7472c8c71?download=c8134057d4474b6e93564db012a2ec11",
+        "documentOf": "contract",
+        "datePublished": "2026-01-29T09:50:21.448072+02:00",
+        "dateModified": "2026-01-29T09:50:21.448072+02:00"
+      },
+      {
+        "confidentiality": "public",
+        "documentType": "contractAnnexe",
+        "title_en": "сир виставити.pdf",
+        "title_ru": "сир виставити.pdf",
+        "description": "SHA1: e9c01442beb10faa30bf657cc1043cd9ba929967",
+        "relatedItem": "6f20f633c7b3490a8db13643ae23a1f3",
+        "hash": "md5:c56a013a191381cc9fb7e9ff58933c51",
+        "title": "ДУ 2.pdf",
+        "format": "application/pdf",
+        "url": "https://public-api.prozorro.gov.ua/api/2.5/contracts/7ad60113b9744d4184f21914e7106e9f/documents/3b007487f16c4040886777d6fd769393?download=9942ed4d4ed24f479a704dee7172d7b4",
+        "documentOf": "change",
+        "id": "3b007487f16c4040886777d6fd769393",
+        "datePublished": "2026-05-22T18:35:52.811828+03:00",
+        "dateModified": "2026-05-22T18:35:52.811828+03:00"
+      },
+      {
+        "confidentiality": "public",
+        "documentType": "notice",
+        "title_en": "sign.p7s",
+        "title_ru": "sign.p7s",
+        "description": "SHA1: e6561f0a6640353c3a5c6d1802e1dbbed70009d5",
+        "description_en": "",
+        "description_ru": "",
+        "id": "86046ba0e6ad4b5193aaacc7472c8c71",
+        "hash": "md5:180f745bbf3ff48905747f787322ad45",
+        "title": "sign.p7s",
+        "format": "application/pkcs7-signature",
+        "url": "https://public-api.prozorro.gov.ua/api/2.5/contracts/7ad60113b9744d4184f21914e7106e9f/documents/86046ba0e6ad4b5193aaacc7472c8c71?download=c184ff4c436b4504a191fcff1bc7625c",
+        "documentOf": "contract",
+        "datePublished": "2026-05-22T18:37:01.449967+03:00",
+        "dateModified": "2026-05-22T18:37:01.449967+03:00"
+      },
+      {
+        "confidentiality": "public",
+        "documentType": "contractAnnexe",
+        "title_en": "дод. угода до договору 6.pdf",
+        "title_ru": "дод. угода до договору 6.pdf",
+        "description": "SHA1: 19c805d7ffa49663a97470b48cee52b806da6612",
+        "relatedItem": "f33023a9b04349e4b96f74b695af1426",
+        "hash": "md5:b7ea984e203cd341811a24c5f96f4181",
+        "title": "ДУ 3.pdf",
+        "format": "application/pdf",
+        "url": "https://public-api.prozorro.gov.ua/api/2.5/contracts/7ad60113b9744d4184f21914e7106e9f/documents/1e56d5e2f59745489ba3760aab0bf04a?download=43e8a32afed74da1a6cbc61c03167af6",
+        "documentOf": "change",
+        "id": "1e56d5e2f59745489ba3760aab0bf04a",
+        "datePublished": "2026-08-24T12:52:09.206076+03:00",
+        "dateModified": "2026-08-24T12:52:09.206076+03:00"
+      },
+      {
+        "confidentiality": "public",
+        "documentType": "notice",
+        "title_en": "sign.p7s",
+        "title_ru": "sign.p7s",
+        "description": "SHA1: 5fd8afa559d48fbbdbe9c7dae746fff7bd27b9c3",
+        "description_en": "",
+        "description_ru": "",
+        "id": "86046ba0e6ad4b5193aaacc7472c8c71",
+        "hash": "md5:5b8d3f97768600eebd61361cc0f3caed",
+        "title": "sign.p7s",
+        "format": "application/pkcs7-signature",
+        "url": "https://public-api.prozorro.gov.ua/api/2.5/contracts/7ad60113b9744d4184f21914e7106e9f/documents/86046ba0e6ad4b5193aaacc7472c8c71?download=43d1cab9b81d44ecb62b380cf0c19d1e",
+        "documentOf": "contract",
+        "datePublished": "2026-08-24T12:53:16.350384+03:00",
+        "dateModified": "2026-08-24T12:53:16.350384+03:00"
+      }
+    ],
+    "value": {
+      "amount": 432024.0,
+      "currency": "UAH",
+      "valueAddedTaxIncluded": true,
+      "amountNet": 360020.0
+    },
+    "milestones": [
+      {
+        "id": "27e4b2f9601842a2bc846289627be4ba",
+        "title": "deliveryOfGoods",
+        "type": "financing",
+        "code": "postpayment",
+        "percentage": 100.0,
+        "duration": {
+          "days": 30,
+          "type": "calendar"
+        },
+        "sequenceNumber": 1,
+        "status": "scheduled"
+      }
+    ],
+    "tenderID": "UA-2026-01-05-002687-a",
+    "mainProcurementCategory": "goods",
+    "contractChangeRationaleTypes": {
+      "durationExtension": {
+        "description_en": "Еxtension of the period of the procurement contract duration and the term of obligations fulfilment regarding the transfer of goods, implementation of works and provision of services in case of documented objective circumstances that led to such extension, including circumstances of force majeure, delays in funding of procuring entitys expenditures, provided that such changes will not increase the sum of money specified in the procurement contract",
+        "title_en": "Subparagraph 4 of paragraph 19 of the Resolution of the Cabinet of Ministers of Ukraine dated 12.10.2022 No. 1178 \"On approval of the features of public procurement of goods, works and services for customers provided for by the Law of Ukraine \"On Public Procurement\", for the period of the legal regime of martial law in Ukraine and within 90 days from the date of its termination or cancellation\"",
+        "description_uk": "Продовження строку дії договору про закупівлю та/або строку виконання зобов’язань щодо передачі товару, виконання робіт, надання послуг у разі виникнення документально підтверджених об’єктивних обставин, що спричинили таке продовження, у тому числі обставин непереборної сили, затримки фінансування витрат замовника, за умови, що такі зміни не призведуть до збільшення суми, визначеної в договорі про закупівлю",
+        "title_uk": "Підпункт 4 пункту 19 Постанови Кабміну Міністрів України від 12.10.2022 № 1178 \"Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування\"",
+        "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF/conv#n426",
+        "scheme": "DECREE1178"
+      },
+      "fiscalYearExtension": {
+        "description_en": "The validity of the procurement contract may be extended for a period sufficient to conduct the procurement/simplified procurement procedure at the beginning of the following year in an amount not exceeding 20 percent of the amount specified in the initial procurement contract concluded in the previous year, if the expenditures to achieve this goal have been approved in accordance with the established procedure",
+        "title_en": "Subparagraph 8 of paragraph 19 of the Resolution of the Cabinet of Ministers of Ukraine dated 12.10.2022 No. 1178 \"On approval of the features of public procurement of goods, works and services for customers provided for by the Law of Ukraine \"On Public Procurement\", for the period of the legal regime of martial law in Ukraine and within 90 days from the date of its termination or cancellation\"",
+        "description_uk": "Дія договору про закупівлю може бути продовжена на строк, достатній для проведення процедури закупівлі/спрощеної закупівлі на початку наступного року в обсязі, що не перевищує 20 відсотків суми, визначеної в початковому договорі про закупівлю, укладеному в попередньому році, якщо видатки на досягнення цієї цілі затверджено в установленому порядку",
+        "title_uk": "Підпункт 8 пункту 19 Постанови Кабміну Міністрів України від 12.10.2022 № 1178 \"Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування\"",
+        "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF/conv#n426",
+        "scheme": "DECREE1178"
+      },
+      "itemPriceChange": {
+        "description_en": "An increase in the price per unit of goods agreed by the parties by no more than 10 percent in proportion to the fluctuation in the price of such goods on the market that occurred from the date of conclusion of the procurement contract (in the event of an increase in the price per unit of goods under this subparagraph for the first time) or from the date of the last amendment to the procurement contract in terms of price changes (in the event of an increase in the price per unit of goods under this subparagraph for the second and subsequent times), subject to documentary confirmation of such fluctuations. Such amendments to the procurement contract may be made no earlier than 90 days from the date of signing the procurement contract or making amendments to it regarding an increase in the unit price of the goods, provided that such amendments do not lead to an increase in the amount specified in the procurement contract. The restriction on the timing of amendments to the procurement contract regarding an increase in the unit price of goods shall not apply in the event of a change in the terms of the procurement contract for gasoline and diesel fuel, natural gas, and electricity. The restriction on increasing the unit price by no more than 10 percent applies to each individual case of increasing the unit price (without limiting the number of changes). The changed unit price shall not exceed 50 percent of the unit price specified in the initial procurement contract",
+        "title_en": "Subparagraph 2 of paragraph 19 of the Resolution of the Cabinet of Ministers of Ukraine dated 12.10.2022 No. 1178 \"On approval of the features of public procurement of goods, works and services for customers provided for by the Law of Ukraine \"On Public Procurement\", for the period of the legal regime of martial law in Ukraine and within 90 days from the date of its termination or cancellation\"",
+        "description_uk": "Узгодженого сторонами збільшення ціни за одиницю товару не більше ніж на 10 відсотків пропорційно коливанню ціни такого товару на ринку, що відбулося з дня укладення договору про закупівлю (у разі збільшення ціни за одиницю товару за цим підпунктом вперше) або з дня останнього внесення змін до договору про закупівлю в частині зміни ціни (у разі збільшення ціни за одиницю товару за цим підпунктом вдруге і далі), за умови документального підтвердження такого коливання. Такі зміни до договору про закупівлю можуть бути внесені не раніше 90 днів з дня підписання договору про закупівлю або внесення до нього змін щодо збільшення ціни за одиницю товару за умови, що такі зміни не призведуть до збільшення суми, визначеної в договорі про закупівлю. Обмеження стосовно строків внесення змін до договору про закупівлю щодо збільшення ціни за одиницю товару не застосовується у разі зміни умов договору про закупівлю бензину та дизельного пального, природного газу та електричної енергії. Обмеження щодо збільшення ціни за одиницю товару не більше ніж на 10 відсотків застосовується щодо кожного окремого випадку збільшення ціни за одиницю товару (без обмеження кількості змін). Змінена ціна за одиницю товару не повинна перевищувати 50 відсотків ціни за одиницю товару, що передбачена в початковому договорі про закупівлю",
+        "title_uk": "Підпункт 2 пункту 19 Постанови Кабміну Міністрів України від 12.10.2022 № 1178 \"Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування\"",
+        "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF/conv#n426",
+        "scheme": "DECREE1178"
+      },
+      "priceReductionWithoutQuantity": {
+        "description_en": "Approval of a price change in a procurement contract in a downward direction (without changing the quantity (volume) and quality of goods, works and services), including in the event of fluctuations in the price of goods on the market",
+        "title_en": "Subparagraph 5 of paragraph 19 of the Resolution of the Cabinet of Ministers of Ukraine dated 12.10.2022 No. 1178 \"On approval of the features of public procurement of goods, works and services for customers provided for by the Law of Ukraine \"On Public Procurement\", for the period of the legal regime of martial law in Ukraine and within 90 days from the date of its termination or cancellation\"",
+        "description_uk": "Погодження зміни ціни в договорі про закупівлю в бік зменшення (без зміни кількості (обсягу) та якості товарів, робіт і послуг), у тому числі у разі коливання ціни товару на ринку",
+        "title_uk": "Підпункт 5 пункту 19 Постанови Кабміну Міністрів України від 12.10.2022 № 1178 \"Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування\"",
+        "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF/conv#n426",
+        "scheme": "DECREE1178"
+      },
+      "qualityImprovement": {
+        "description_en": "Іmprovement of the item's quality, provided that such improvement will not increase the sum of money specified in the procurement contract",
+        "title_en": "Subparagraph 3 of paragraph 19 of the Resolution of the Cabinet of Ministers of Ukraine dated 12.10.2022 No. 1178 \"On approval of the features of public procurement of goods, works and services for customers provided for by the Law of Ukraine \"On Public Procurement\", for the period of the legal regime of martial law in Ukraine and within 90 days from the date of its termination or cancellation\"",
+        "description_uk": "Покращення якості предмета закупівлі за умови, що таке покращення не призведе до збільшення суми, визначеної в договорі про закупівлю",
+        "title_uk": "Підпункт 3 пункту 19 Постанови Кабміну Міністрів України від 12.10.2022 № 1178 \"Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування\"",
+        "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF/conv#n426",
+        "scheme": "DECREE1178"
+      },
+      "taxationSystem": {
+        "description_en": "Changes in the price in the purchase contract due to changes in tax and duty rates and/or changes in the conditions for granting tax benefits - in proportion to the change in such rates and/or tax benefits, as well as in connection with changes in the taxation system in proportion to the change in the tax burden as a result of changes in the taxation system",
+        "title_en": "Subparagraph 6 of paragraph 19 of the Resolution of the Cabinet of Ministers of Ukraine dated 12.10.2022 No. 1178 \"On approval of the features of public procurement of goods, works and services for customers provided for by the Law of Ukraine \"On Public Procurement\", for the period of the legal regime of martial law in Ukraine and within 90 days from the date of its termination or cancellation\"",
+        "description_uk": "Зміни ціни в договорі про закупівлю у зв’язку з зміною ставок податків і зборів та/або зміною умов щодо надання пільг з оподаткування - пропорційно до зміни таких ставок та/або пільг з оподаткування, а також у зв’язку із зміною системи оподаткування пропорційно до зміни податкового навантаження внаслідок зміни системи оподаткування",
+        "title_uk": "Підпункт 6 пункту 19 Постанови Кабміну Міністрів України від 12.10.2022 № 1178 \"Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування\"",
+        "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF/conv#n426",
+        "scheme": "DECREE1178"
+      },
+      "externalIndicators": {
+        "description_en": "Changes in the consumer price index established by state statistics authorities in accordance with the law, changes in foreign currency exchange rates, changes in stock market quotations or Platts, ARGUS indicators, regulated prices (tariffs), standards, weighted average prices for electricity on the \"day ahead\" market applied in the purchase agreement, if the procurement contract establishes a procedure for changing the price",
+        "title_en": "Subparagraph 7 of paragraph 19 of the Resolution of the Cabinet of Ministers of Ukraine dated 12.10.2022 No. 1178 \"On approval of the features of public procurement of goods, works and services for customers provided for by the Law of Ukraine \"On Public Procurement\", for the period of the legal regime of martial law in Ukraine and within 90 days from the date of its termination or cancellation\"",
+        "description_uk": "Зміни встановленого згідно із законодавством органами державної статистики індексу споживчих цін, зміни курсу іноземної валюти, зміни біржових котирувань або показників Platts, ARGUS, регульованих цін (тарифів), нормативів, середньозважених цін на електроенергію на ринку \"на добу наперед\", що застосовуються в договорі про закупівлю, у разі встановлення в договорі про закупівлю порядку зміни ціни",
+        "title_uk": "Підпункт 7 пункту 19 Постанови Кабміну Міністрів України від 12.10.2022 № 1178 \"Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування\"",
+        "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF/conv#n426",
+        "scheme": "DECREE1178"
+      },
+      "volumeCuts": {
+        "description_en": "Reduction of the procurement's volume, particularly taking into account the actual expenditures of the procuring entity",
+        "title_en": "Subparagraph 1 of paragraph 19 of the Resolution of the Cabinet of Ministers of Ukraine dated 12.10.2022 No. 1178 \"On approval of the features of public procurement of goods, works and services for customers provided for by the Law of Ukraine \"On Public Procurement\", for the period of the legal regime of martial law in Ukraine and within 90 days from the date of its termination or cancellation\"",
+        "description_uk": "Зменшення обсягів закупівлі, зокрема з урахуванням фактичного обсягу видатків замовника",
+        "title_uk": "Підпункт 1 пункту 19 Постанови Кабміну Міністрів України від 12.10.2022 № 1178 \"Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування\"",
+        "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF/conv#n426",
+        "scheme": "DECREE1178"
+      },
+      "restoration": {
+        "description_en": "Reduction in the volume of procurement and/or price under contracts for construction works of real estate objects in accordance with the Resolution of the Cabinet of Ministers of Ukraine dated April 25, 2023, No. 382 \"On the implementation of an experimental project for the restoration of settlements affected by the armed aggression of the Russian Federation\" (Official Bulletin of Ukraine, 2023, No. 46, Article 2466), if the development of project documentation is entrusted to the contractor, after the expert review and approval of the project documentation in accordance with the procedure established by law",
+        "title_en": "Subparagraph 9 of paragraph 19 of the Resolution of the Cabinet of Ministers of Ukraine dated 12.10.2022 No. 1178 \"On approval of the features of public procurement of goods, works and services for customers provided for by the Law of Ukraine \"On Public Procurement\", for the period of the legal regime of martial law in Ukraine and within 90 days from the date of its termination or cancellation\"",
+        "description_uk": "Зменшення обсягів закупівлі та/або ціни згідно з договорами про закупівлю робіт з будівництва об’єктів нерухомого майна відповідно до постанови Кабінету Міністрів України від 25 квітня 2023 р. № 382 \"Про реалізацію експериментального проекту щодо відновлення населених пунктів, які постраждали внаслідок збройної агресії Російської Федерації\" (Офіційний вісник України, 2023 р., № 46, ст. 2466), якщо розроблення проектної документації покладено на підрядника, після проведення експертизи та затвердження проектної документації в установленому законодавством порядку",
+        "title_uk": "Підпункт 9 пункту 19 Постанови Кабміну Міністрів України від 12.10.2022 № 1178 \"Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування\"",
+        "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF/conv#n426",
+        "scheme": "DECREE1178"
+      },
+      "projectDocumentation": {
+        "description_en": "Calculation of the contract price, specified (agreed) in accordance with the approved project documentation to the procurement contract specified in the third paragraph of part one of Article 41 of the Law. Such notification shall be accompanied by the specified contract price (including documents containing information on prices for material resources) in machine-readable format",
+        "title_en": "Paragraph 16 of Clause 20 of the Resolution of the Cabinet of Ministers of Ukraine dated 12.10.2022 No. 1178 \"On approval of the features of public procurement of goods, works and services for customers provided for by the Law of Ukraine \"On Public Procurement\", for the period of the legal regime of martial law in Ukraine and within 90 days from the date of its termination or cancellation\"",
+        "description_uk": "Складення договірної ціни, уточненої (узгодженої) відповідно до затвердженої проектної документації до договору про закупівлю, зазначеного в абзаці третьому частини першої статті 41 Закону. До такого повідомлення додається уточнена договірна ціна (у тому числі документи, що містять інформацію про ціни на матеріальні ресурси) у машинозчитувальному форматі",
+        "title_uk": "Абзац 16 пункту 20 Постанови Кабміну Міністрів України від 12.10.2022 № 1178 \"Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування\"",
+        "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF/conv#n426",
+        "scheme": "DECREE1178"
+      },
+      "emergencyReconstruction": {
+        "description_en": "The procurement of goods, works, and services for/from construction, repair, and other engineering and technical measures to protect facilities is carried out: critical infrastructure of the fuel and energy sector critical infrastructure; the life support systems sector of critical infrastructure as part of the implementation of a pilot project in accordance with Resolution No. 142 of the Cabinet of Ministers of Ukraine dated February 7, 2025, \"On the implementation of a pilot project for new construction, reconstruction, major repairs, repair, and other engineering and technical measures to protect critical infrastructure facilities in the fuel and energy sector of critical infrastructure\" (Official Gazette of Ukraine, 2025, No. 20, p. 1335) under procurement contracts concluded before March 1, 2026",
+        "title_en": "Subparagraph 13 of paragraph 13 of the Resolution of the Cabinet of Ministers of Ukraine dated 12.10.2022 No. 1178 \"On approval of the features of public procurement of goods, works and services for customers provided for by the Law of Ukraine \"On Public Procurement\", for the period of the legal regime of martial law in Ukraine and within 90 days from the date of its termination or cancellation\"",
+        "description_uk": "Здійснюється закупівля товарів, робіт та послуг для/з будівництва, ремонту та інших інженерно-технічних заходів із захисту об’єктів: критичної інфраструктури паливно-енергетичного сектору критичної інфраструктури; сектору систем життєзабезпечення критичної інфраструктури в рамках реалізації експериментального проекту відповідно до постанови Кабінету Міністрів України від 7 лютого 2025 р. № 142 \"Про реалізацію експериментального проекту щодо нового будівництва, реконструкції, капітального ремонту, ремонту та інших інженерно-технічних заходів із захисту об’єктів критичної інфраструктури паливно-енергетичного сектору критичної інфраструктури\" (Офіційний вісник України, 2025 р., № 20, ст. 1335) за договорами про закупівлю, які укладаються до 1 березня 2026 року",
+        "title_uk": "Підпункт 13 пункту 13 Постанови Кабміну Міністрів України від 12.10.2022 № 1178 \"Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування\"",
+        "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF/conv#n426",
+        "scheme": "DECREE1178"
+      },
+      "infrastructureProtection": {
+        "description_en": "The procurement of goods, works, and services for measures aimed at ensuring the protection of facilities belonging to enterprises, institutions, and organizations in the electric power, nuclear, coal, oil and gas industries, as well as critical infrastructure facilities in the railway transport subsector of the transport and postal sector, including for the organization of protection of their employees in terms of construction, creation, and arrangement of civil defense structures, for the restoration of such facilities destroyed or damaged as a result of the armed aggression of the Russian Federation, as well as for the implementation of priority emergency repair work on railway infrastructure facilities and the repair of traction and rolling stock",
+        "title_en": "Subparagraph 15 of paragraph 13 of the Resolution of the Cabinet of Ministers of Ukraine dated 12.10.2022 No. 1178 \"On approval of the features of public procurement of goods, works and services for customers provided for by the Law of Ukraine \"On Public Procurement\", for the period of the legal regime of martial law in Ukraine and within 90 days from the date of its termination or cancellation\"",
+        "description_uk": "Здійснюється закупівля товарів, робіт і послуг для проведення заходів, спрямованих на забезпечення захисту об’єктів підприємств, установ та організацій електроенергетичного, ядерно-промислового, вугільно-промислового, нафтогазового комплексів та об’єктів критичної інфраструктури підсектору залізничного транспорту сектору транспорту і пошти, у тому числі для організації захисту їх працівників у частині будівництва, створення та облаштування об’єктів фонду захисних споруд цивільного захисту, для відновлення зруйнованих або пошкоджених внаслідок збройної агресії Російської Федерації таких об’єктів, а також для проведення першочергових аварійно-відбудовних робіт на об’єктах залізничної інфраструктури та ремонту тягового і рухомого складу",
+        "title_uk": "Підпункт 15 пункту 13 Постанови Кабміну Міністрів України від 12.10.2022 № 1178 \"Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування\"",
+        "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF/conv#n426",
+        "scheme": "DECREE1178"
+      },
+      "externalCofinancing": {
+        "description_en": "Co-financing in the amount of not less than 75 percent of the price of the procurement contract concluded by the electricity transmission system operator, using funds from loans, credits, and grants provided in accordance with Ukraine's international agreements by the organizations specified in the second part of Article 6 of the Law, with the subsequent application of the rules and procedures established by the organization providing such co-financing",
+        "title_en": "Subparagraph 10 of paragraph 19 of the Resolution of the Cabinet of Ministers of Ukraine dated 12.10.2022 No. 1178 \"On approval of the features of public procurement of goods, works and services for customers provided for by the Law of Ukraine \"On Public Procurement\", for the period of the legal regime of martial law in Ukraine and within 90 days from the date of its termination or cancellation\"",
+        "description_uk": "Співфінансування в обсязі не менш як 75 відсотків ціни договору про закупівлю, укладеного оператором системи передачі електричної енергії, за кошти кредитів, позик, грантів, що надаються відповідно до міжнародних договорів України організаціями, зазначеними у другій частині статті 6 Закону, із подальшим застосуванням правил і процедур, встановлених організацією, що здійснює таке співфінансування",
+        "title_uk": "Підпункт 10 пункту 19 Постанови Кабміну Міністрів України від 12.10.2022 № 1178 \"Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування\"",
+        "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF/conv#n426",
+        "scheme": "DECREE1178"
+      },
+      "emergencyElectricitySupply": {
+        "description_en": "Changes in purchase volumes, prices, and other terms of the contract for the supply of electricity, effective as of the date of entry into force of Resolution of the Cabinet of Ministers of Ukraine No. 44 dated January 17, 2026, \"On Amendments to Clause 19 of the Specifics of Public Procurement of Goods, Works, and Services for Customers Provided for by the Law of Ukraine \"On Public Procurement,\" for the period of the legal regime of martial law in Ukraine and for 90 days from the date of its termination or cancellation,\" in order to comply with the requirements set forth in paragraph 6 of Resolution of the Cabinet of Ministers of Ukraine No. 39 dated January 15, 2026, \"Certain Issues of Overcoming the Consequences of a State-Level Emergency in Electric Power Systems,\" as amended by Resolution of the Cabinet of Ministers of Ukraine No. 43 dated January 17, 2026",
+        "title_en": "Subparagraph 11 of paragraph 19 of the Resolution of the Cabinet of Ministers of Ukraine dated 12.10.2022 No. 1178 \"On approval of the features of public procurement of goods, works and services for customers provided for by the Law of Ukraine \"On Public Procurement\", for the period of the legal regime of martial law in Ukraine and within 90 days from the date of its termination or cancellation\"",
+        "description_uk": "Зміни обсягів закупівлі, ціни та інших умов договору про закупівлю на постачання електричної енергії, чинного на дату набрання чинності постановою Кабінету Міністрів України від 17 січня 2026 р. № 44 \"Про внесення зміни до пункту 19 особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування\", для виконання вимог, визначених пунктом 6 постанови Кабінету Міністрів України від 15 січня 2026 р. № 39 \"Деякі питання подолання наслідків надзвичайної ситуації державного рівня в електроенергетичних системах\", - із змінами, внесеними постановою Кабінету Міністрів України від 17 січня 2026 р. № 43",
+        "title_uk": "Підпункт 11 пункту 19 Постанови Кабміну Міністрів України від 12.10.2022 № 1178 \"Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування\"",
+        "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF/conv#n426",
+        "scheme": "DECREE1178"
+      }
+    },
+    "id": "7ad60113b9744d4184f21914e7106e9f"
+  },
+  "config": {
+    "restricted": false
+  }
+}
