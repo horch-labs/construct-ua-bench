@@ -1,8 +1,13 @@
 import json
 from pathlib import Path
 
+from rich import print 
+
 from .doc import doc_to_images, is_supported
-from .normalize import normalize
+from .eval import evaluate
+from .llm import call_llm
+from .normalize import load_schema, normalize
+from .prompts import BASE_TEMPLATE
 
 _data_path = './docs/examples'
 
@@ -36,11 +41,35 @@ def iter_contracts(data_path=_data_path, dpi: int = 150):
                 documents.append({"name": f.name, "images": doc_to_images(f, dpi=dpi)})
             except Exception as e:
                 print(f"[{contract_dir.name}] skip {f.name}: {e}")
-        yield {"contract_id": contract_dir.name, "gold": normalize(data), "documents": documents}
+        yield {"contract_id": contract_dir.name, "gold": data, "documents": documents}
+
+
+def build_prompt(schema: dict) -> str:
+    return BASE_TEMPLATE.replace("{{JSON_SCHEMA}}", json.dumps(schema, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
+    import sys
+
+    from dotenv import load_dotenv
+
+    load_dotenv()
+
+    model = sys.argv[1] if len(sys.argv) > 1 else "gpt-6.1-terra"
+    prompt = build_prompt(load_schema())
+
     for sample in iter_contracts():
-        pages = sum(len(d["images"]) for d in sample["documents"])
-        print(sample["contract_id"], [d["name"] for d in sample["documents"]], f"{pages} pages")
-        breakpoint()
+        # TODO for debugging keep this contract 
+        if sample['contract_id'] == 'UA-2026-11-25-019445-a-a1':
+            images = [img for d in sample["documents"] for img in d["images"]]
+            print(f"{sample['contract_id']}: {len(images)} pages -> {model}")
+            try:
+                pred = call_llm(prompt, images, model)
+            except Exception as e:
+                print(f"  extraction failed: {e}")
+                continue
+            result = evaluate(normalize(sample["gold"]), normalize(pred))
+            print(f"  accuracy: {result['accuracy']:.3f}")
+            for path, f in result["fields"].items():
+                if not f["match"]:
+                    print(f"    {path}: gold={f['gold']!r} pred={f['pred']!r} score={f['score']:.2f}")
