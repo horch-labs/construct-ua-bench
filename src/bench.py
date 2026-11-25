@@ -55,7 +55,7 @@ if __name__ == "__main__":
 
     load_dotenv()
 
-    model = sys.argv[1] if len(sys.argv) > 1 else "gpt-6.1-terra"
+    model = sys.argv[1] if len(sys.argv) > 1 else "gpt-6-luna"
     prompt = build_prompt(load_schema())
 
     for sample in iter_contracts():
