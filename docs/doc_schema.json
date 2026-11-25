@@ -1,171 +1,467 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Prozorro Contract",
-  "description": "Hand-assembled from openprocurement.api docs (docs/source/standard/*.rst). Response of GET /api/2.5/contracts/{id} -> data. Not an official schema; verify against real responses.",
+  "description": "Hand-assembled from openprocurement.api docs (docs/source/standard/*.rst) and checked against docs/examples. Response of GET /api/2.5/contracts/{id} -> data. Not an official schema.",
   "type": "object",
-  "required": ["id", "awardID", "title", "status"],
+  "required": [
+    "id",
+    "awardID",
+    "status"
+  ],
   "properties": {
-    "id":                      { "type": "string", "description": "uid договору" },
-    "awardID":                 { "type": "string" },
-    "contractID":              { "type": "string", "description": "UA-2024-01-01-000001-a-c1" },
-    "tenderID":                { "type": "string" },
-    "mainProcurementCategory": { "enum": ["goods", "services", "works"] },
-    "contractNumber":          { "type": "string" },
-    "title":                   { "type": "string" },
-    "description":             { "type": "string" },
-    "status":                  { "enum": ["pending", "active", "cancelled", "terminated"] },
-    "period":                  { "$ref": "#/$defs/Period" },
-    "dateSigned":              { "type": "string", "format": "date-time" },
-    "date":                    { "type": "string", "format": "date-time" },
-    "dateModified":            { "type": "string", "format": "date-time" },
-    "value":                   { "$ref": "#/$defs/ContractValue" },
-    "amountPaid":              { "$ref": "#/$defs/Value" },
-    "procuringEntity":         { "$ref": "#/$defs/ProcuringEntity" },
-    "suppliers":               { "type": "array", "items": { "$ref": "#/$defs/BusinessOrganization" } },
-    "items":                   { "type": "array", "items": { "$ref": "#/$defs/Item" } },
-    "documents":               { "type": "array", "items": { "$ref": "#/$defs/Document" } },
-    "changes":                 { "type": "array", "items": { "$ref": "#/$defs/Change" } },
-    "implementation":          { "type": "object", "description": "Implementation (транзакції виконання)" },
-    "terminationDetails":      { "type": "string", "description": "Причина припинення; наявність = неуспішний договір" },
-    "contractChangeRationaleTypes": { "type": "object", "additionalProperties": { "type": "string" } }
+    "id": {
+      "type": "string",
+      "description": "uid договору"
+    },
+    "awardID": {
+      "type": "string"
+    },
+    "contractID": {
+      "type": "string",
+      "description": "UA-2024-01-01-000001-a-c1"
+    },
+    "tenderID": {
+      "type": "string"
+    },
+    "tender_id": {
+      "type": "string",
+      "description": "Внутрішній id тендера (для GET /tenders/{id})"
+    },
+    "mainProcurementCategory": {
+      "enum": [
+        "goods",
+        "services",
+        "works"
+      ]
+    },
+    "contractNumber": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "active",
+        "cancelled",
+        "terminated"
+      ]
+    },
+    "period": {
+      "$ref": "#/$defs/Period"
+    },
+    "dateSigned": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "dateModified": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "dateCreated": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "owner": {
+      "type": "string",
+      "description": "Майданчик, напр. prom.ua"
+    },
+    "value": {
+      "$ref": "#/$defs/ContractValue"
+    },
+    "amountPaid": {
+      "$ref": "#/$defs/Value"
+    },
+    "buyer": {
+      "$ref": "#/$defs/ProcuringEntity",
+      "description": "Замовник (у реальних відповідях замість procuringEntity)"
+    },
+    "procuringEntity": {
+      "$ref": "#/$defs/ProcuringEntity",
+      "description": "Застаріле/за документацією; в актуальних відповідях використовується buyer"
+    },
+    "suppliers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/BusinessOrganization"
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Item"
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Document"
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Change"
+      }
+    },
+    "milestones": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Milestone"
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "description": "Implementation (транзакції виконання)"
+    },
+    "terminationDetails": {
+      "type": "string",
+      "description": "Причина припинення; наявність = неуспішний договір"
+    },
+    "contractChangeRationaleTypes": {
+      "type": "object",
+      "description": "Довідник причин змін: {code: {title, description, uri, scheme}}",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "scheme": {
+            "type": "string"
+          }
+        }
+      }
+    }
   },
-
   "$defs": {
     "Period": {
       "type": "object",
       "properties": {
-        "startDate": { "type": "string", "format": "date-time" },
-        "endDate":   { "type": "string", "format": "date-time" }
+        "startDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time"
+        }
       }
     },
     "Value": {
       "type": "object",
-      "required": ["amount", "currency"],
+      "required": [
+        "amount",
+        "currency"
+      ],
       "properties": {
-        "amount":                { "type": "number" },
-        "currency":              { "type": "string", "default": "UAH" },
-        "valueAddedTaxIncluded": { "type": "boolean" }
+        "amount": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "default": "UAH"
+        },
+        "valueAddedTaxIncluded": {
+          "type": "boolean"
+        }
       }
     },
     "ContractValue": {
-      "allOf": [{ "$ref": "#/$defs/Value" }],
-      "properties": { "amountNet": { "type": "number", "description": "Сума без ПДВ" } }
+      "allOf": [
+        {
+          "$ref": "#/$defs/Value"
+        }
+      ],
+      "properties": {
+        "amountNet": {
+          "type": "number",
+          "description": "Сума без ПДВ"
+        }
+      }
     },
     "Identifier": {
       "type": "object",
       "properties": {
-        "scheme":    { "type": "string", "description": "UA-EDR, UA-IPN ..." },
-        "id":        { "type": "string", "description": "ЄДРПОУ / РНОКПП" },
-        "legalName": { "type": "string" },
-        "uri":       { "type": "string" }
+        "scheme": {
+          "type": "string",
+          "description": "UA-EDR, UA-IPN ..."
+        },
+        "id": {
+          "type": "string",
+          "description": "ЄДРПОУ / РНОКПП"
+        },
+        "legalName": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        }
       }
     },
     "Address": {
       "type": "object",
       "properties": {
-        "streetAddress": { "type": "string" },
-        "locality":      { "type": "string" },
-        "region":        { "type": "string" },
-        "postalCode":    { "type": "string" },
-        "countryName":   { "type": "string" }
+        "streetAddress": {
+          "type": "string"
+        },
+        "locality": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "postalCode": {
+          "type": "string"
+        },
+        "countryName": {
+          "type": "string"
+        }
       }
     },
     "ContactPoint": {
       "type": "object",
       "properties": {
-        "name":      { "type": "string" },
-        "email":     { "type": "string" },
-        "telephone": { "type": "string" },
-        "faxNumber": { "type": "string" },
-        "url":       { "type": "string" }
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "telephone": {
+          "type": "string"
+        },
+        "faxNumber": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
       }
     },
     "SignerInfo": {
       "type": "object",
       "properties": {
-        "name":         { "type": "string" },
-        "email":        { "type": "string" },
-        "telephone":    { "type": "string" },
-        "iban":         { "type": "string" },
-        "position":     { "type": "string" },
-        "authorizedBy": { "type": "string" }
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "telephone": {
+          "type": "string"
+        },
+        "iban": {
+          "type": "string"
+        },
+        "position": {
+          "type": "string"
+        },
+        "authorizedBy": {
+          "type": "string"
+        }
       }
     },
     "Organization": {
       "type": "object",
-      "required": ["name", "identifier", "address"],
+      "required": [
+        "name",
+        "identifier",
+        "address"
+      ],
       "properties": {
-        "name":                    { "type": "string" },
-        "identifier":              { "$ref": "#/$defs/Identifier" },
-        "additionalIdentifiers":   { "type": "array", "items": { "$ref": "#/$defs/Identifier" } },
-        "address":                 { "$ref": "#/$defs/Address" },
-        "contactPoint":            { "$ref": "#/$defs/ContactPoint" },
-        "additionalContactPoints": { "type": "array", "items": { "$ref": "#/$defs/ContactPoint" } },
-        "signerInfo":              { "$ref": "#/$defs/SignerInfo" }
+        "name": {
+          "type": "string"
+        },
+        "identifier": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "additionalIdentifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          }
+        },
+        "address": {
+          "$ref": "#/$defs/Address"
+        },
+        "contactPoint": {
+          "$ref": "#/$defs/ContactPoint"
+        },
+        "additionalContactPoints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContactPoint"
+          }
+        },
+        "signerInfo": {
+          "$ref": "#/$defs/SignerInfo"
+        },
+        "name_en": {
+          "type": "string"
+        }
       }
     },
     "ProcuringEntity": {
-      "allOf": [{ "$ref": "#/$defs/Organization" }],
+      "allOf": [
+        {
+          "$ref": "#/$defs/Organization"
+        }
+      ],
       "properties": {
-        "kind": { "enum": ["authority", "central", "defense", "general", "other", "social", "special"] }
+        "kind": {
+          "enum": [
+            "authority",
+            "central",
+            "defense",
+            "general",
+            "other",
+            "social",
+            "special"
+          ]
+        }
       }
     },
     "BusinessOrganization": {
-      "allOf": [{ "$ref": "#/$defs/Organization" }],
+      "allOf": [
+        {
+          "$ref": "#/$defs/Organization"
+        }
+      ],
       "properties": {
-        "scale": { "enum": ["micro", "sme", "mid", "large", "not specified"] }
+        "scale": {
+          "enum": [
+            "micro",
+            "sme",
+            "mid",
+            "large",
+            "not specified"
+          ]
+        }
       }
     },
     "Classification": {
       "type": "object",
       "properties": {
-        "scheme":      { "type": "string", "description": "ДК021, ДКПП, INN, ..." },
-        "id":          { "type": "string" },
-        "description": { "type": "string" },
-        "uri":         { "type": "string" }
+        "scheme": {
+          "type": "string",
+          "description": "ДК021, ДКПП, INN, ..."
+        },
+        "id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        }
       }
     },
     "Unit": {
       "type": "object",
       "properties": {
-        "code":  { "type": "string", "description": "Код за UN/CEFACT, напр. H87" },
-        "name":  { "type": "string" },
-        "value": { "$ref": "#/$defs/Value", "description": "Ціна за одиницю" }
+        "code": {
+          "type": "string",
+          "description": "Код за UN/CEFACT, напр. H87"
+        },
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/Value",
+          "description": "Ціна за одиницю"
+        }
       }
     },
     "Item": {
       "type": "object",
-      "required": ["description"],
+      "required": [
+        "description"
+      ],
       "properties": {
-        "id":                        { "type": "string" },
-        "description":               { "type": "string" },
-        "classification":            { "$ref": "#/$defs/Classification" },
-        "additionalClassifications": { "type": "array", "items": { "$ref": "#/$defs/Classification" } },
-        "unit":                      { "$ref": "#/$defs/Unit" },
-        "quantity":                  { "type": "number" },
-        "deliveryDate":              { "$ref": "#/$defs/Period" },
-        "deliveryAddress":           { "$ref": "#/$defs/Address" },
+        "id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "classification": {
+          "$ref": "#/$defs/Classification"
+        },
+        "additionalClassifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Classification"
+          }
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "deliveryDate": {
+          "$ref": "#/$defs/Period"
+        },
+        "deliveryAddress": {
+          "$ref": "#/$defs/Address"
+        },
         "deliveryLocation": {
           "type": "object",
           "properties": {
-            "latitude":  { "type": "string" },
-            "longitude": { "type": "string" },
-            "elevation": { "type": "string" }
+            "latitude": {
+              "type": "string"
+            },
+            "longitude": {
+              "type": "string"
+            },
+            "elevation": {
+              "type": "string"
+            }
           }
         },
-        "relatedLot": { "type": "string" },
-        "profile":    { "type": "string" },
-        "category":   { "type": "string" },
-        "product":    { "type": "string" },
+        "relatedLot": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "product": {
+          "type": "string"
+        },
         "attributes": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "name":   { "type": "string" },
-              "unit":   { "$ref": "#/$defs/Unit" },
-              "value":  {},
-              "values": { "type": "array" }
+              "name": {
+                "type": "string"
+              },
+              "unit": {
+                "$ref": "#/$defs/Unit"
+              },
+              "value": {},
+              "values": {
+                "type": "array"
+              }
             }
           }
         }
@@ -174,33 +470,151 @@
     "Document": {
       "type": "object",
       "properties": {
-        "id":                       { "type": "string", "description": "Однаковий id = версії одного документа" },
-        "documentType":             { "type": "string", "description": "contractSigned, contractAnnexe, ..." },
-        "title":                    { "type": "string" },
-        "description":              { "type": "string" },
-        "format":                   { "type": "string", "description": "MIME type" },
-        "url":                      { "type": "string", "format": "uri" },
-        "hash":                     { "type": "string" },
-        "confidentiality":          { "enum": ["public", "buyerOnly"] },
-        "confidentialityRationale": { "type": "string" },
-        "datePublished":            { "type": "string", "format": "date-time" },
-        "dateModified":             { "type": "string", "format": "date-time" },
-        "language":                 { "type": "string", "default": "uk" },
-        "documentOf":               { "enum": ["contract", "change", "item"] },
-        "relatedItem":              { "type": "string" },
-        "author":                   { "type": "string" }
+        "id": {
+          "type": "string",
+          "description": "Однаковий id = версії одного документа"
+        },
+        "documentType": {
+          "type": "string",
+          "description": "contractSigned, contractAnnexe, ..."
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string",
+          "description": "MIME type"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "confidentiality": {
+          "enum": [
+            "public",
+            "buyerOnly"
+          ]
+        },
+        "confidentialityRationale": {
+          "type": "string"
+        },
+        "datePublished": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "dateModified": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "language": {
+          "type": "string",
+          "default": "uk"
+        },
+        "documentOf": {
+          "enum": [
+            "contract",
+            "change",
+            "item"
+          ]
+        },
+        "relatedItem": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        }
       }
     },
     "Change": {
       "type": "object",
       "properties": {
-        "id":             { "type": "string" },
-        "status":         { "enum": ["pending", "active"] },
-        "rationale":      { "type": "string" },
-        "rationaleTypes": { "type": "array", "items": { "type": "string" } },
-        "contractNumber": { "type": "string" },
-        "date":           { "type": "string", "format": "date-time" },
-        "dateSigned":     { "type": "string", "format": "date-time" }
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "active"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "rationaleTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "contractNumber": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "dateSigned": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "rationale_en": {
+          "type": "string"
+        },
+        "rationale_ru": {
+          "type": "string"
+        }
+      }
+    },
+    "Milestone": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "description": "deliveryOfGoods, dateOfInvoicing, ..."
+        },
+        "type": {
+          "enum": [
+            "financing",
+            "delivery"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "description": "prepayment, postpayment"
+        },
+        "percentage": {
+          "type": "number"
+        },
+        "duration": {
+          "type": "object",
+          "properties": {
+            "days": {
+              "type": "integer"
+            },
+            "type": {
+              "enum": [
+                "working",
+                "calendar",
+                "banking"
+              ]
+            }
+          }
+        },
+        "sequenceNumber": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string"
+        }
       }
     }
   }
