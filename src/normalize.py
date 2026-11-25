@@ -1,5 +1,9 @@
 import copy
+import json
 import re
+from pathlib import Path
+
+SIMPLE_SCHEMA_PATH = Path(__file__).resolve().parent.parent / "docs" / "simple_schema.json"
 
 DATE_KEYS = {"dateSigned", "startDate", "endDate"}
 _DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:[T ].*)?$")
@@ -23,9 +27,54 @@ def _walk(obj):
     return obj
 
 
-def normalize(contract: dict) -> dict:
-    """Return a copy of the contract with dates reduced to YYYY-MM-DD.
+def load_schema(path=SIMPLE_SCHEMA_PATH) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
-    Applies to dateSigned, period.startDate/endDate and items[].deliveryDate.startDate/endDate.
+
+def _properties(node: dict, defs: dict) -> dict:
+    """Collect object properties of a schema node, following $ref and allOf."""
+    if "$ref" in node:
+        node = defs[node["$ref"].split("/")[-1]]
+    props = dict(node.get("properties", {}))
+    for sub in node.get("allOf", []):
+        props = {**_properties(sub, defs), **props}
+    return props
+
+
+def _project(obj, node: dict, defs: dict):
+    if "$ref" in node:
+        return _project(obj, defs[node["$ref"].split("/")[-1]], defs)
+    if isinstance(obj, list):
+        return [_project(v, node.get("items", {}), defs) for v in obj]
+    if isinstance(obj, dict):
+        props = _properties(node, defs)
+        if not props:
+            return obj
+        return {k: _project(obj[k], sub, defs) for k, sub in props.items() if k in obj}
+    return obj
+
+
+def project(contract: dict, schema: dict) -> dict:
+    """Keep only the fields described by the schema (nested objects and lists included)."""
+    return _project(contract, schema, schema.get("$defs", {}))
+
+
+_DEFAULT_SCHEMA = None
+
+
+def normalize(contract: dict, schema="simple") -> dict:
+    """Return a normalized copy of the contract.
+
+    - keeps only fields from docs/simple_schema.json (pass a schema dict to use another
+      one, or schema=None to keep all fields)
+    - dates reduced to YYYY-MM-DD (dateSigned, period.*, items[].deliveryDate.*)
     """
-    return _walk(copy.deepcopy(contract))
+    global _DEFAULT_SCHEMA
+    if schema == "simple":
+        if _DEFAULT_SCHEMA is None:
+            _DEFAULT_SCHEMA = load_schema()
+        schema = _DEFAULT_SCHEMA
+    contract = copy.deepcopy(contract)
+    if schema is not None:
+        contract = project(contract, schema)
+    return _walk(contract)
