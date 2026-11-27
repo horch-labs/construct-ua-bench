@@ -9,7 +9,7 @@ from .llm import call_llm
 from .normalize import load_schema, normalize
 from .prompts import BASE_TEMPLATE
 
-_data_path = './docs/examples'
+_data_path = './docs'
 
 
 def _ordered_documents(contract_dir: Path, data: dict) -> list:
@@ -65,35 +65,33 @@ if __name__ == "__main__":
     started = time.time()
 
     for sample in iter_contracts():
-        # TODO for debugging keep this contract 
-        if sample['contract_id'] == 'UA-2026-11-25-019445-a-a1':
-            images = [img for d in sample["documents"] for img in d["images"]]
-            print(f"{sample['contract_id']}: {len(images)} pages -> {model}")
-            totals["contracts"] += 1
-            totals["pages"] += len(images)
-            try:
-                pred, usage = call_llm(prompt, images, model, reasoning_effort=None)
-            except Exception as e:
-                print(f"  extraction failed: {e}")
-                totals["failed"] += 1
-                continue
-            totals["prompt_tokens"] += usage["prompt_tokens"]
-            totals["completion_tokens"] += usage["completion_tokens"]
-            if usage["cost"] is None:
-                totals["cost_known"] = False
-            else:
-                totals["cost"] += usage["cost"]
+        images = [img for d in sample["documents"] for img in d["images"]]
+        print(f"{sample['contract_id']}: {len(images)} pages -> {model}")
+        totals["contracts"] += 1
+        totals["pages"] += len(images)
+        try:
+            pred, usage = call_llm(prompt, images, model, reasoning_effort=None)
+        except Exception as e:
+            print(f"  extraction failed: {e}")
+            totals["failed"] += 1
+            continue
+        totals["prompt_tokens"] += usage["prompt_tokens"]
+        totals["completion_tokens"] += usage["completion_tokens"]
+        if usage["cost"] is None:
+            totals["cost_known"] = False
+        else:
+            totals["cost"] += usage["cost"]
 
-            result = evaluate(normalize(sample["gold"]), normalize(pred))
-            for k in ("tp", "wrong", "fn", "fp"):
-                totals[k] += result[k]
-            per_contract.append((result["precision"], result["recall"], result["f1"]))
-            print(f"  P={result['precision']:.3f} R={result['recall']:.3f} F1={result['f1']:.3f} "
-                  f"(tp={result['tp']} wrong={result['wrong']} fn={result['fn']} fp={result['fp']}) "
-                  f"tokens={usage['total_tokens']}")
-            for f in result["fields"]:
-                if f["status"] != "tp":
-                    print(f"    {f['status']} {f['field']}: gold={f['gold']!r} pred={f['pred']!r}")
+        result = evaluate(normalize(sample["gold"]), normalize(pred))
+        for k in ("tp", "wrong", "fn", "fp"):
+            totals[k] += result[k]
+        per_contract.append((result["precision"], result["recall"], result["f1"]))
+        print(f"  P={result['precision']:.3f} R={result['recall']:.3f} F1={result['f1']:.3f} "
+                f"(tp={result['tp']} wrong={result['wrong']} fn={result['fn']} fp={result['fp']}) "
+                f"tokens={usage['total_tokens']}")
+        for f in result["fields"]:
+            if f["status"] != "tp":
+                print(f"    {f['status']} {f['field']}: gold={f['gold']!r} pred={f['pred']!r}")
 
     # micro-averaged over all fields of all contracts
     tp, wrong, fn, fp = (totals[k] for k in ("tp", "wrong", "fn", "fp"))
