@@ -69,7 +69,8 @@ if __name__ == "__main__":
                 print(f"  extraction failed: {e}")
                 continue
             result = evaluate(normalize(sample["gold"]), normalize(pred))
-            print(f"  accuracy: {result['accuracy']:.3f}")
-            for path, f in result["fields"].items():
-                if not f["match"]:
-                    print(f"    {path}: gold={f['gold']!r} pred={f['pred']!r} score={f['score']:.2f}")
+            print(f"  P={result['precision']:.3f} R={result['recall']:.3f} F1={result['f1']:.3f} "
+                  f"(tp={result['tp']} wrong={result['wrong']} fn={result['fn']} fp={result['fp']})")
+            for f in result["fields"]:
+                if f["status"] != "tp":
+                    print(f"    {f['status']} {f['field']}: gold={f['gold']!r} pred={f['pred']!r}")
