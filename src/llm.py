@@ -37,9 +37,25 @@ def parse_json(text: str) -> dict:
         return json.loads(text[start:end + 1])
 
 
-def call_llm(prompt: str, images: list, model: str, **kwargs) -> dict:
-    """Send the prompt and page images to `model` and return the extracted contract dict.
+def _usage(response) -> dict:
+    """Token counts and cost (USD) of a litellm response; cost is None if the model has no known price."""
+    u = getattr(response, "usage", None)
+    try:
+        cost = litellm.completion_cost(completion_response=response)
+    except Exception:
+        cost = None
+    return {
+        "prompt_tokens": getattr(u, "prompt_tokens", 0) or 0,
+        "completion_tokens": getattr(u, "completion_tokens", 0) or 0,
+        "total_tokens": getattr(u, "total_tokens", 0) or 0,
+        "cost": cost,
+    }
 
+
+def call_llm(prompt: str, images: list, model: str, **kwargs) -> tuple:
+    """Send the prompt and page images to `model`.
+
+    Returns (contract dict, usage dict with prompt/completion/total tokens and cost).
     Extra kwargs (temperature, max_tokens, api_base, timeout, ...) go straight to litellm.completion.
     """
     content = [{"type": "text", "text": prompt}] + [_image_part(img) for img in images]
@@ -48,4 +64,4 @@ def call_llm(prompt: str, images: list, model: str, **kwargs) -> dict:
         messages=[{"role": "user", "content": content}],
         **kwargs,
     )
-    return parse_json(response.choices[0].message.content)
+    return parse_json(response.choices[0].message.content), _usage(response)
