@@ -59,22 +59,11 @@ def project(contract: dict, schema: dict) -> dict:
     return _project(contract, schema, schema.get("$defs", {}))
 
 
-_DEFAULT_SCHEMA = None
-
-
-def normalize(contract: dict, schema="simple") -> dict:
+def normalize(contract: dict) -> dict:
     """Return a normalized copy of the contract.
 
-    - keeps only fields from docs/simple_schema.json (pass a schema dict to use another
-      one, or schema=None to keep all fields)
+    - keeps only fields from docs/simple_schema.json
     - dates reduced to YYYY-MM-DD (dateSigned, period.*, items[].deliveryDate.*)
     """
-    global _DEFAULT_SCHEMA
-    if schema == "simple":
-        if _DEFAULT_SCHEMA is None:
-            _DEFAULT_SCHEMA = load_schema()
-        schema = _DEFAULT_SCHEMA
-    contract = copy.deepcopy(contract)
-    if schema is not None:
-        contract = project(contract, schema)
+    contract = project(copy.deepcopy(contract), load_schema())
     return _walk(contract)
