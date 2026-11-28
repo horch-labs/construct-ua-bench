@@ -1,5 +1,6 @@
 ## prozoro-ner-bench
 
+As of November 2026, the public Prozorro contracts feed holds **29,163,810 signed contracts** (status `active` or `terminated`) out of **29,773,343 unique contracts** (counted with `src/count.py`).
 
 ### setup
 
