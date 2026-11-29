@@ -2,6 +2,12 @@
 
 As of November 2026, the public Prozorro contracts feed holds **29,163,810 signed contracts** (status `active` or `terminated`) out of **29,773,343 unique contracts** (counted with `src/count.py`).
 
+## colab/gdrive 
+
+* [prozoro-ner-bench](https://colab.research.google.com/drive/1d8tCGmi42pDTbWGZjZV1HJ-BEKf1CDsC)
+* [prozoro-ner-bench-hfilter](https://colab.research.google.com/drive/17dK2Zy4EtvHE1n-5Mn4Cpijns5KlQw_u)
+* [docs](https://drive.google.com/drive/u/0/folders/1cSngWm0fpKSDo6d4rfWjWeZsNFSbV56a)
+
 ### setup
 
 The Prozorro API docs ([ProzorroUKR/openprocurement.api](https://github.com/ProzorroUKR/openprocurement.api)) are included as a git submodule in `.context/openprocurement.api`, so agents have the API docs on hand as context.
