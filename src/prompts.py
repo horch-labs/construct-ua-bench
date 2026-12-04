@@ -4,7 +4,7 @@ You are a helpful AI assistant. Extract JSON from the provided document images a
 {{JSON_SCHEMA}}
 
 Extraction rules:
-1. For all date fields, return only the date. The time can be omitted by setting it to 00:00:00 and the timezone to GMT+0.
+1. For all date fields, return only the date. The time can be omitted by setting it to 00:00:00 and the timezone to GMT+0 (e.g. 2024-03-31T00:00:00+00:00).
 
 Return only the JSON extracted from the document as your response.
 """.strip() 
@@ -32,7 +32,7 @@ Examples of such confident inferences include:
 6. If VAT does not apply to an item, fill in its value with amount equal to amountNet and valueAddedTaxIncluded set to false.
 7. Items should be classified according to ДК 021:2015.
 8. Unit codes should follow UN/CEFACT.
-9. For all date fields, return only the date. The time can be omitted by setting it to 00:00:00 and the timezone to GMT+0.
+9. For all date fields, return only the date. The time can be omitted by setting it to 00:00:00 and the timezone to GMT+0 (e.g. 2024-03-31T00:00:00+00:00).
 
 Return only the JSON extracted from the documents as your response.
 """
