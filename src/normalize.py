@@ -15,57 +15,36 @@ def _to_date(value):
             return m.group(1)
     return value
 
-# Full form (regex, matched case-insensitively on whole words) -> canonical short form.
-# Longer phrases go first so "приватне акціонерне товариство" wins over "акціонерне товариство".
-ABBREVIATIONS = [
-    # legal forms
-    (r"товариство з обмеженою відповідальністю", "тов"),
-    (r"товариство з додатковою відповідальністю", "тдв"),
-    (r"приватне акціонерне товариство", "прат"),
-    (r"публічне акціонерне товариство", "пат"),
-    (r"акціонерне товариство", "ат"),
-    (r"фізична особа\s*-\s*підприємець", "фоп"),
-    (r"комунальне некомерційне підприємство", "кнп"),
-    (r"комунальне підприємство", "кп"),
-    (r"державне підприємство", "дп"),
-    (r"приватне підприємство", "пп"),
-    # settlements and regions
-    (r"селище міського типу", "смт"),
-    (r"місто", "м."),
-    (r"село", "с."),
-    (r"селище", "с-ще"),
-    (r"область", "обл."),
-    (r"обл", "обл."),
-    (r"район", "р-н"),
-    # street types and buildings
-    (r"вулиця", "вул."),
-    (r"вул", "вул."),
-    (r"проспект|просп|пр-т", "просп."),
-    (r"провулок|пров", "пров."),
-    (r"бульвар|бульв|бул", "бул."),
-    (r"площа|пл", "пл."),
-    (r"будинок|буд", "буд."),
-    (r"корпус|корп", "корп."),
-    (r"квартира|кв", "кв."),
-    (r"офіс|оф", "оф."),
-    # units
-    (r"штука|штуки|штук|шт", "шт."),
-    (r"кілограм|кілограмів|кг", "кг"),
-    (r"кіловат-година|кіловат-годин|квт\s*[·*-]?\s*год", "квт·год"),
-    (r"упаковка|упаковок|уп", "уп."),
-    (r"комплект|комплектів|компл", "компл."),
-    (r"послуга|послуги", "посл."),
-]
-_ABBREV_RE = [
-    (re.compile(rf"(?<!\w)(?:{pattern})(?!\w)\.?", re.IGNORECASE), short) for pattern, short in ABBREVIATIONS
-]
+DOCS_DIR = Path(__file__).resolve().parent.parent / "docs"
+ABBREVIATIONS_PATH = Path(__file__).resolve().parent / "abbreviations.txt"
+
+def load_abbreviations(path=ABBREVIATIONS_PATH) -> list[tuple[str, str]]:
+    """Read `<regex> => <short>` rules, one per line; blank lines and `#` comments are skipped.
+    Order is preserved: longer phrases must come first in the file."""
+    rules = []
+    for lineno, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        pattern, sep, short = line.rpartition("=>")
+        if not sep or not pattern.strip() or not short.strip():
+            raise ValueError(f"{path}:{lineno}: expected '<regex> => <short>', got {line!r}")
+        rules.append((pattern.strip(), short.strip()))
+    return rules
+
+def compile_abbreviations(rules) -> list[tuple[re.Pattern, str]]:
+    # Whole-word match, case-insensitive; an optional trailing "." is swallowed.
+    return [(re.compile(rf"(?<!\w)(?:{pattern})(?!\w)\.?", re.IGNORECASE), short) for pattern, short in rules]
+
+_ABBREV_RE = compile_abbreviations(load_abbreviations())
 _QUOTES_RE = re.compile(r"[«»\"„“”]")
 _APOSTROPHES_RE = re.compile(r"[’ʼ`ʹ]")
 
 def normalize_text(text: str) -> str:
     """Canonical form of a free-text value: lowercase, unified quotes/apostrophes,
     common Ukrainian words reduced to one abbreviation, collapsed whitespace."""
-    text = _APOSTROPHES_RE.sub("'", text.casefold())
+    text = text.casefold() # pretty much the same as `lower`` but is more reliable for some languages  
+    text = _APOSTROPHES_RE.sub("'", text)
     text = _QUOTES_RE.sub("\"", text)
     for pattern, short in _ABBREV_RE:
         text = pattern.sub(short, text)
@@ -82,7 +61,7 @@ def _walk(obj, key=None):
         return normalize_text(obj)
     return obj
 
-SIMPLE_SCHEMA_PATH = Path(__file__).resolve().parent.parent / "docs" / "simple_schema.json"
+SIMPLE_SCHEMA_PATH = DOCS_DIR / "simple_schema.json"
 
 def load_schema(path=SIMPLE_SCHEMA_PATH) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
