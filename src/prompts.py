@@ -16,15 +16,25 @@ The JSON schema is provided below:
 
 {{JSON_SCHEMA}}
 
-To complete this task, carefully review the context and follow these rules when filling in the schema:
+To complete this task, carefully review the context. I recommend following these rules when filling in the schema:
 1. Fill in the contract based solely on the information available in the context, exactly as it is written there.
 2. Fill in only the information you are confident about. If a field cannot be filled in unambiguously, skip it.
 3. However, some information that is not explicitly stated in the document may still be confidently inferred from the context.
-Examples include:
+Examples of such confident inferences include:
 * filling in the price including VAT for an item (if VAT applies to it), even though only the price excluding VAT is stated;
 * determining the item classification from its description, according to the classification used in Ukrainian legal documents;
+* determining the region from the locality;
+* updating the delivery end date if the contract has been extended;
+* determining the currency;
 * etc.
 4. The filled-in contract should reflect the latest version of the contract based on the entire context, taking into account all additional agreements, supplementary documents, etc.
+5. Monetary amounts should be rounded to two decimal places.
+6. If VAT does not apply to an item, fill in its value with amount equal to amountNet and valueAddedTaxIncluded set to false.
+7. Items should be classified according to ДК 021:2015.
+8. Unit codes should follow UN/CEFACT Recommendation 20.
 
 Return only the JSON extracted from the documents as your response.
+"""
+
+FEW_SHOT_TEMPLATE = """
 """
