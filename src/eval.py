@@ -90,6 +90,7 @@ FIELD_METRICS = {
     "items[].unit.code": exact,
     "items[].unit.name": fuzzy,
     "items[].unit.value.amount": number,
+    "items[].unit.value.amountNet": number,
     "items[].unit.value.currency": exact,
     "items[].unit.value.valueAddedTaxIncluded": exact,
     "items[].classification.scheme": exact,

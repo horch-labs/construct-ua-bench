@@ -105,10 +105,12 @@
           "type": "string"
         },
         "locality": {
-          "type": "string"
+          "type": "string", 
+          "description": "Населений пункт"
         },
         "region": {
-          "type": "string"
+          "type": "string", 
+          "description": "Область"
         },
         "postalCode": {
           "type": "string"
@@ -158,7 +160,7 @@
           "type": "string"
         },
         "value": {
-          "$ref": "#/$defs/Value",
+          "$ref": "#/$defs/ContractValue",
           "description": "Ціна за одиницю"
         }
       }
@@ -176,8 +178,7 @@
           "$ref": "#/$defs/Unit"
         },
         "classification": {
-          "$ref": "#/$defs/Classification",
-          "description": "Не завжди є в тексті"
+          "$ref": "#/$defs/Classification"
         },
         "deliveryDate": {
           "$ref": "#/$defs/Period"
