@@ -71,7 +71,12 @@ if __name__ == "__main__":
         totals["contracts"] += 1
         totals["pages"] += len(images)
         try:
-            pred, usage = call_llm(prompt, images, model, reasoning_effort=None)
+            pred, usage = call_llm(
+                prompt, 
+                images, 
+                model, 
+                reasoning_effort='auto' # setting reasoning mode as auto makes the most sense for me 
+            )
         except Exception as e:
             print(f"  extraction failed: {e}")
             totals["failed"] += 1
