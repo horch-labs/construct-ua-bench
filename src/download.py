@@ -34,7 +34,7 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaIoBaseDownload
 
-from .config import (BENCH_DIR, GDRIVE_BENCH_FOLDER_ID, GDRIVE_CLIENT_SECRET_PATH,
+from .constants import (BENCH_DIR, GDRIVE_BENCH_FOLDER_ID, GDRIVE_CLIENT_SECRET_PATH,
                      GDRIVE_TOKEN_PATH)
 
 SCOPES = ["https://www.googleapis.com/auth/drive.readonly"]

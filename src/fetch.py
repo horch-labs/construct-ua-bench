@@ -35,7 +35,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .config import DATA_DIR, PROZORRO_API as API, SIGNATURE_EXT, SIGNED_STATUSES as SIGNED
+from .constants import DATA_DIR, PROZORRO_API as API, SIGNATURE_EXT, SIGNED_STATUSES as SIGNED
 from .count import fetch
 from .normalize import load_schema, project
 

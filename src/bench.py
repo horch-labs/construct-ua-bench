@@ -4,7 +4,7 @@ from pathlib import Path
 from rich import print 
 
 from .doc import doc_to_images
-from .config import BENCH_DIR
+from .constants import BENCH_DIR
 from .eval import evaluate
 from .llm import call_llm
 from .normalize import load_schema, normalize
@@ -28,7 +28,7 @@ def _ordered_documents(contract_dir: Path, data: dict) -> list:
     return sorted(files, key=lambda f: (order.get(f.stem, len(order)), f.name))
 
 
-def iter_contracts(data_path=_data_path, dpi: int = 150, contract_ids=None):
+def iter_contracts(data_path=_data_path, contract_ids=None):
     """Yield one sample per contract folder in data_path (only `contract_ids`, if given).
 
     Each sample: {"contract_id", "gold" (normalized API data), "documents": [{"name", "images"}]}
@@ -42,7 +42,7 @@ def iter_contracts(data_path=_data_path, dpi: int = 150, contract_ids=None):
         documents = []
         for f in _ordered_documents(contract_dir, data):
             try:
-                images = doc_to_images(f, dpi=dpi)
+                images = doc_to_images(f)
             except Exception as e:
                 print(f"[{contract_dir.name}] skip {f.name}: {e}")
                 continue
@@ -66,7 +66,6 @@ if __name__ == "__main__":
     parser.add_argument("model", nargs="?", default="gpt-6-luna", help="LiteLLM model name (default: %(default)s)")
     parser.add_argument("--contract", action="append", dest="contracts", metavar="ID",
                         help="only run this contract id (repeatable); default: all contracts")
-    parser.add_argument("--dpi", type=int, default=150, help="page render resolution (default: %(default)s)")
     args = parser.parse_args()
 
     missing = [c for c in args.contracts or [] if not (_data_path / c / "contract.json").is_file()]
@@ -81,7 +80,7 @@ if __name__ == "__main__":
     per_contract = []  # (precision, recall, f1) of each evaluated contract, for macro averages
     started = time.time()
 
-    for sample in iter_contracts(dpi=args.dpi, contract_ids=set(args.contracts or [])):
+    for sample in iter_contracts(contract_ids=set(args.contracts or [])):
         images = [img for d in sample["documents"] for img in d["images"]]
         print(f"{sample['contract_id']}: {len(images)} pages -> {model}")
         totals["contracts"] += 1

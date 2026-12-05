@@ -3,7 +3,7 @@
 The format is detected from the file content where possible, not trusted from the extension
 (some PDFs are named like "... від 12.10.2018"):
 
-- PDF: rendered with PyMuPDF at the requested dpi.
+- PDF: rendered with PyMuPDF at DPI (150).
 - Images (jpg, png, bmp, tiff incl. multi-page, gif, webp): rendered with PyMuPDF at the same
   dpi, but never upscaled beyond the image's own pixel size.
 - Office formats (doc, docx, rtf, odt, xls, xlsx, ods, ppt, pptx, odp): converted to PDF with
@@ -20,10 +20,11 @@ from pathlib import Path
 
 import pymupdf
 
-from .config import SIGNATURE_EXT
+from .constants import SIGNATURE_EXT
 
 OFFICE_EXT = {".doc", ".docx", ".rtf", ".odt", ".xls", ".xlsx", ".ods", ".ppt", ".pptx", ".odp"}
 ARCHIVE_EXT = {".zip", ".7z", ".rar"}
+DPI = 150  # pages render at 150 px per inch: A4 -> ~1240 x 1754 px
 IMAGE_MAGIC = (b"\xff\xd8\xff", b"\x89PNG", b"BM", b"II*\x00", b"MM\x00*", b"GIF8", b"RIFF")
 ARCHIVE_MAGIC = (b"PK\x03\x04", b"7z\xbc\xaf\x27\x1c", b"Rar!")
 
@@ -64,10 +65,10 @@ def _office_to_pdf(path: Path, out_dir: Path, timeout: int = 120) -> Path:
     return pdf
 
 
-def _render(doc: pymupdf.Document, dpi: int, no_upscale: bool = False) -> list:
+def _render(doc: pymupdf.Document, no_upscale: bool = False) -> list:
     images = []
     for page in doc:
-        zoom = dpi / 72
+        zoom = DPI / 72  # PDF sizes are in points (1/72 inch), so zoom = pixels per point
         if no_upscale:
             info = page.get_images(full=True)
             if info and page.rect.width:
@@ -76,7 +77,7 @@ def _render(doc: pymupdf.Document, dpi: int, no_upscale: bool = False) -> list:
     return images
 
 
-def _archive_to_images(path: Path, dpi: int) -> list:
+def _archive_to_images(path: Path) -> list:
     if not shutil.which("7z"):
         raise RuntimeError("7z is required to unpack archives")
     images = []
@@ -84,13 +85,13 @@ def _archive_to_images(path: Path, dpi: int) -> list:
         subprocess.run(["7z", "x", "-y", f"-o{tmp}", str(path)], check=True, capture_output=True)
         for member in sorted(p for p in Path(tmp).rglob("*") if p.is_file()):
             try:
-                images += doc_to_images(member, dpi=dpi)
+                images += doc_to_images(member)
             except ValueError as e:
                 print(f"  {path.name}: skip member {member.name}: {e}")
     return images
 
 
-def doc_to_images(path, dpi: int = 150, max_pages=None) -> list:
+def doc_to_images(path, max_pages=None) -> list:
     """Return the document's pages as a list of PNG images (bytes); [] for signatures."""
     path = Path(path)
     kind = file_kind(path)
@@ -98,16 +99,16 @@ def doc_to_images(path, dpi: int = 150, max_pages=None) -> list:
         images = []
     elif kind == "pdf":
         with pymupdf.open(path, filetype="pdf") as doc:
-            images = _render(doc, dpi)
+            images = _render(doc)
     elif kind == "image":
         with pymupdf.open(path) as doc:
-            images = _render(doc, dpi, no_upscale=True)
+            images = _render(doc, no_upscale=True)
     elif kind == "office":
         with tempfile.TemporaryDirectory() as tmp:
             with pymupdf.open(_office_to_pdf(path, Path(tmp))) as doc:
-                images = _render(doc, dpi)
+                images = _render(doc)
     elif kind == "archive":
-        images = _archive_to_images(path, dpi)
+        images = _archive_to_images(path)
     else:
         raise ValueError(f"unsupported document format: {path.name}")
     return images if max_pages is None else images[:max_pages]

@@ -19,7 +19,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from .config import COUNT_STATE_DIR, PROZORRO_API as API, SIGNED_STATUSES as SIGNED
+from .constants import COUNT_STATE_DIR, PROZORRO_API as API, SIGNED_STATUSES as SIGNED
 
 START_URL = f"{API}/contracts?limit=1000&opt_fields=status,dateCreated"
 

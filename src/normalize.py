@@ -3,7 +3,7 @@ import json
 import re
 from pathlib import Path
 
-from .config import ABBREVIATIONS_PATH, SIMPLE_SCHEMA_PATH
+from .constants import ABBREVIATIONS_PATH, SIMPLE_SCHEMA_PATH
 
 DATE_KEYS = {"dateSigned", "startDate", "endDate"}
 _DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:[T ].*)?$")

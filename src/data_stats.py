@@ -19,7 +19,7 @@ import tiktoken
 from rich.console import Console
 from rich.table import Table
 
-from .config import BENCH_DIR
+from .constants import BENCH_DIR
 from .doc import file_kind
 
 ENCODING = "o200k_base"
