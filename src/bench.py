@@ -15,6 +15,9 @@ from .prompts import (
 
 _data_path = BENCH_DIR
 
+# LiteLLM provider prefixes we have API keys for in .env (<PROVIDER>_API_KEY)
+PROVIDERS = ("openai", "anthropic", "gemini", "deepseek", "groq", "zai", "cohere", "openrouter")
+
 
 def _ordered_documents(contract_dir: Path, data: dict) -> list:
     """Document files, in the order they appear in contract.json (by name otherwise)."""
@@ -63,7 +66,11 @@ if __name__ == "__main__":
     load_dotenv()
 
     parser = argparse.ArgumentParser(description="Run the extraction benchmark on the contracts in ./bench.")
-    parser.add_argument("model", nargs="?", default="gpt-6-luna", help="LiteLLM model name (default: %(default)s)")
+    parser.add_argument("model", nargs="?", default="gpt-6-luna",
+                        help="model name as the provider calls it (default: %(default)s); "
+                             "for openrouter include the vendor, e.g. qwen/qwen2.5-vl-72b-instruct")
+    parser.add_argument("--provider", default="openai", choices=PROVIDERS,
+                        help="LiteLLM provider; its API key is read from .env (default: %(default)s)")
     parser.add_argument("--contract", action="append", dest="contracts", metavar="ID",
                         help="only run this contract id (repeatable); default: all contracts")
     args = parser.parse_args()
@@ -72,7 +79,7 @@ if __name__ == "__main__":
     if missing:
         raise SystemExit(f"unknown contract id(s) in {_data_path}: {', '.join(missing)}")
 
-    model = args.model
+    model = f"{args.provider}/{args.model}"  # LiteLLM routes by "<provider>/<model>"
     prompt = build_prompt(load_schema())
 
     totals = {"contracts": 0, "failed": 0, "pages": 0, "tp": 0, "wrong": 0, "fn": 0, "fp": 0,
@@ -90,7 +97,9 @@ if __name__ == "__main__":
                 prompt, 
                 images, 
                 model, 
-                reasoning_effort='medium' # setting reasoning mode as `medium` is probably the most fair and cost effective option
+                reasoning_effort='medium', # setting reasoning mode as `medium` is probably the most fair and cost effective option
+                drop_params=True # TODO drops parameters that are not supported for the provided provider and warns about it, e.g. command-a-plus-05-2026 from 
+                                 # cohere does not support reasoning_effort => drops and warns about it  
             )
         except Exception as e:
             print(f"  extraction failed: {e}")
