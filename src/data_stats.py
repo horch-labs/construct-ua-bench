@@ -20,21 +20,11 @@ from rich.console import Console
 from rich.table import Table
 
 from .config import BENCH_DIR
+from .doc import file_kind
 
 ENCODING = "o200k_base"
 PERCENTILES = (0, 25, 50, 75, 90, 95, 100)
-IMAGE_MAGIC = (b"\xff\xd8\xff", b"\x89PNG", b"BM", b"II*\x00", b"MM\x00*", b"GIF8", b"RIFF")
 MB = 1024 * 1024
-
-
-def file_kind(path: Path) -> str:
-    with path.open("rb") as f:
-        head = f.read(8)
-    if head.startswith(b"%PDF"):
-        return "pdf"
-    if head.startswith(IMAGE_MAGIC):
-        return "image"
-    return "other"
 
 
 def contract_stats(contract_dir: Path, enc) -> tuple:
@@ -46,7 +36,7 @@ def contract_stats(contract_dir: Path, enc) -> tuple:
         "items_count": len(data.get("items") or []),
         "suppliers_count": len(data.get("suppliers") or []),
         "files_count": len(files),
-        "other_files_count": sum(k == "other" for k in kinds),  # neither PDF nor image (docx, rtf, zip, ...)
+        "other_files_count": sum(k not in ("pdf", "image") for k in kinds),  # neither PDF nor image (docx, rtf, zip, ...)
         "img_files_count": sum(k == "image" for k in kinds),
         "output_tokens": len(enc.encode(output)),
     }

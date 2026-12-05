@@ -35,12 +35,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .config import DATA_DIR, PROZORRO_API as API, SIGNED_STATUSES as SIGNED
+from .config import DATA_DIR, PROZORRO_API as API, SIGNATURE_EXT, SIGNED_STATUSES as SIGNED
 from .count import fetch
 from .normalize import load_schema, project
 
 SIGNATURE_FORMATS = {"application/pkcs7-signature", "application/pkcs7-mime", "application/x-pkcs7-signature"}
-SIGNATURE_EXT = {".p7s", ".p7m", ".sig", ".asice", ".asics", ".pkcs7"}
 PER_PAGE = 5  # contracts taken from one random feed page, keeps the sample diverse
 
 

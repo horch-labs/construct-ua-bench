@@ -24,3 +24,6 @@ GDRIVE_BENCH_FOLDER_ID = "13lPpHatOFHesjns2aR-5LlCqpaV479rg"  # "the bench itsel
 # Prozorro API
 PROZORRO_API = "https://public-api.prozorro.gov.ua/api/2.5"
 SIGNED_STATUSES = {"active", "terminated"}
+
+# detached digital signatures (KEP / CAdES / ASiC): never documents to read
+SIGNATURE_EXT = {".p7s", ".p7m", ".sig", ".asice", ".asics", ".pkcs7"}

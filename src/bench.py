@@ -3,61 +3,77 @@ from pathlib import Path
 
 from rich import print 
 
-from .doc import doc_to_images, is_supported
+from .doc import doc_to_images
 from .config import BENCH_DIR
 from .eval import evaluate
 from .llm import call_llm
 from .normalize import load_schema, normalize
-from .prompts import BASE_TEMPLATE
+from .prompts import (
+    BASE_TEMPLATE,
+    ONE_SHOT_TEMPLATE
+)
 
 _data_path = BENCH_DIR
 
 
 def _ordered_documents(contract_dir: Path, data: dict) -> list:
-    """Supported document files, in the order they appear in contract.json."""
+    """Document files, in the order they appear in contract.json (by name otherwise)."""
     docs_dir = contract_dir / "documents"
     if not docs_dir.is_dir():
         return []
-    files = [f for f in docs_dir.iterdir() if f.is_file() and is_supported(f)]
+    files = [f for f in docs_dir.iterdir() if f.is_file()]
     order = {}
     for i, d in enumerate(data.get("documents", [])):
         order.setdefault(Path(d.get("title", "")).stem, i)
     return sorted(files, key=lambda f: (order.get(f.stem, len(order)), f.name))
 
 
-def iter_contracts(data_path=_data_path, dpi: int = 150):
-    """Yield one sample per contract folder in data_path.
+def iter_contracts(data_path=_data_path, dpi: int = 150, contract_ids=None):
+    """Yield one sample per contract folder in data_path (only `contract_ids`, if given).
 
     Each sample: {"contract_id", "gold" (normalized API data), "documents": [{"name", "images"}]}
     where images are PNG bytes, one per page.
     """
     for contract_dir in sorted(Path(data_path).iterdir()):
         contract_file = contract_dir / "contract.json"
-        if not contract_file.is_file():
+        if not contract_file.is_file() or (contract_ids and contract_dir.name not in contract_ids):
             continue
         data = json.loads(contract_file.read_text(encoding="utf-8"))["data"]
         documents = []
         for f in _ordered_documents(contract_dir, data):
             try:
-                documents.append({"name": f.name, "images": doc_to_images(f, dpi=dpi)})
+                images = doc_to_images(f, dpi=dpi)
             except Exception as e:
                 print(f"[{contract_dir.name}] skip {f.name}: {e}")
+                continue
+            if images:  # signatures yield no pages
+                documents.append({"name": f.name, "images": images})
         yield {"contract_id": contract_dir.name, "gold": data, "documents": documents}
 
 
 def build_prompt(schema: dict) -> str:
-    return BASE_TEMPLATE.replace("{{JSON_SCHEMA}}", json.dumps(schema, ensure_ascii=False, indent=2))
-
+    return ONE_SHOT_TEMPLATE.replace("{{JSON_SCHEMA}}", json.dumps(schema, ensure_ascii=False, indent=2))
 
 if __name__ == "__main__":
-    import sys
+    import argparse
     import time
 
     from dotenv import load_dotenv
 
     load_dotenv()
 
-    model = sys.argv[1] if len(sys.argv) > 1 else "gpt-6-luna"
+    parser = argparse.ArgumentParser(description="Run the extraction benchmark on the contracts in ./bench.")
+    parser.add_argument("model", nargs="?", default="gpt-6-luna", help="LiteLLM model name (default: %(default)s)")
+    parser.add_argument("--contract", action="append", dest="contracts", metavar="ID",
+                        help="only run this contract id (repeatable); default: all contracts")
+    parser.add_argument("--dpi", type=int, default=150, help="page render resolution (default: %(default)s)")
+    args = parser.parse_args()
+
+    missing = [c for c in args.contracts or [] if not (_data_path / c / "contract.json").is_file()]
+    if missing:
+        raise SystemExit(f"unknown contract id(s) in {_data_path}: {', '.join(missing)}")
+
+    model = args.model
     prompt = build_prompt(load_schema())
 
     totals = {"contracts": 0, "failed": 0, "pages": 0, "tp": 0, "wrong": 0, "fn": 0, "fp": 0,
@@ -65,7 +81,7 @@ if __name__ == "__main__":
     per_contract = []  # (precision, recall, f1) of each evaluated contract, for macro averages
     started = time.time()
 
-    for sample in iter_contracts():
+    for sample in iter_contracts(dpi=args.dpi, contract_ids=set(args.contracts or [])):
         images = [img for d in sample["documents"] for img in d["images"]]
         print(f"{sample['contract_id']}: {len(images)} pages -> {model}")
         totals["contracts"] += 1
@@ -75,7 +91,7 @@ if __name__ == "__main__":
                 prompt, 
                 images, 
                 model, 
-                reasoning_effort='auto' # setting reasoning mode as auto makes the most sense for me 
+                reasoning_effort='medium' # setting reasoning mode as `medium` is probably the most fair and cost effective option
             )
         except Exception as e:
             print(f"  extraction failed: {e}")
@@ -117,6 +133,6 @@ if __name__ == "__main__":
     print(f"micro:     P={precision:.3f} R={recall:.3f} F1={f1:.3f}")
     print(f"macro:     P={macro_p:.3f} R={macro_r:.3f} F1={macro_f1:.3f} (mean over {n} contracts)")
     print(f"tokens:    prompt={totals['prompt_tokens']} completion={totals['completion_tokens']} "
-          f"total={totals['prompt_tokens'] + totals['completion_tokens']}")
+        f"total={totals['prompt_tokens'] + totals['completion_tokens']}")
     print(f"cost:      {cost}")
     print(f"time:      {time.time() - started:.1f}s")
