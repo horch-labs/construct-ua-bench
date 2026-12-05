@@ -72,21 +72,45 @@ def _properties(node: dict, defs: dict) -> dict:
         props = {**_properties(sub, defs), **props}
     return props
 
+_DROP = object()  # marks a value whose shape contradicts the schema
+
+
 def _project(obj, node: dict, defs: dict):
+    """Project obj onto the schema node; returns _DROP if obj has the wrong shape.
+
+    The shape the schema expects decides, not the shape of the data: a list where an object
+    is expected (or the other way round), or a list/object where a plain value is expected,
+    is dropped. None is kept (it means "no value", not a wrong shape). Wrong plain types
+    (e.g. "104.5" for a number) are kept and left to the metrics.
+    """
     if "$ref" in node:
         return _project(obj, defs[node["$ref"].split("/")[-1]], defs)
-    if isinstance(obj, list):
-        return [_project(v, node.get("items", {}), defs) for v in obj]
-    if isinstance(obj, dict):
-        props = _properties(node, defs)
-        if not props:
+    if obj is None:
+        return None
+    props = _properties(node, defs)
+    expected = node.get("type") or ("object" if props else "array" if "items" in node else None)
+
+    if expected == "array":
+        if not isinstance(obj, list):
+            return _DROP
+        projected = (_project(v, node.get("items", {}), defs) for v in obj)
+        return [v for v in projected if v is not _DROP]
+    if expected == "object":
+        if not isinstance(obj, dict):
+            return _DROP
+        if not props:  # free-form object
             return obj
-        return {k: _project(obj[k], sub, defs) for k, sub in props.items() if k in obj}
+        projected = {k: _project(obj[k], sub, defs) for k, sub in props.items() if k in obj}
+        return {k: v for k, v in projected.items() if v is not _DROP}
+    if expected is not None and isinstance(obj, (list, dict)):  # plain value expected
+        return _DROP
     return obj
 
 def project(contract: dict, schema: dict) -> dict:
-    """Keep only the fields described by the schema (nested objects and lists included)."""
-    return _project(contract, schema, schema.get("$defs", {}))
+    """Keep only the fields described by the schema (nested objects and lists included);
+    values whose shape contradicts the schema are dropped."""
+    projected = _project(contract, schema, schema.get("$defs", {}))
+    return {} if projected is _DROP or projected is None else projected
 
 def normalize(contract: dict) -> dict:
     """Return a normalized copy of the contract.

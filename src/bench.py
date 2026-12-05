@@ -16,7 +16,7 @@ from .prompts import (
 _data_path = BENCH_DIR
 
 # LiteLLM provider prefixes we have API keys for in .env (<PROVIDER>_API_KEY)
-PROVIDERS = ("openai", "anthropic", "gemini", "deepseek", "groq", "zai", "cohere", "openrouter")
+PROVIDERS = ("openai", "anthropic", "gemini", "deepseek", "groq", "zai", "cohere", "mistral", "openrouter")
 
 
 def _ordered_documents(contract_dir: Path, data: dict) -> list:
