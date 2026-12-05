@@ -17,7 +17,7 @@ The JSON schema is provided below:
 {{JSON_SCHEMA}}
 
 To complete this task, carefully review the context. Follow these rules when filling in the schema:
-1. Fill in the contract based solely on the information available in the context, exactly as it is written there.
+1. Fill in the contract based solely on the information available in the context, exactly as it is written there (though you should correct obvious typos).
 2. Fill in only the information you are confident about. If a field cannot be filled in unambiguously, skip it.
 3. However, some information that is not explicitly stated in the document may still be confidently inferred from the context.
 Examples of such confident inferences include:
