@@ -1,6 +1,6 @@
 """Percentile stats of the contract dataset in ./bench (one folder per contract).
 
-Per contract: items, suppliers, document files (all / non-PDF / images) and the token count
+Per contract: items, suppliers, document files (all / images / other = neither PDF nor image) and the token count
 of the gold output (contract.json "data", serialized compactly the way a model would emit it,
 o200k_base encoding as used by GPT-4o / GPT-4.1 / o-series). Per document file: size in MB.
 File types are detected by content (magic bytes), not extension: some PDFs are named like
@@ -46,7 +46,7 @@ def contract_stats(contract_dir: Path, enc) -> tuple:
         "items_count": len(data.get("items") or []),
         "suppliers_count": len(data.get("suppliers") or []),
         "files_count": len(files),
-        "non_pdf_files_count": sum(k != "pdf" for k in kinds),
+        "other_files_count": sum(k == "other" for k in kinds),  # neither PDF nor image (docx, rtf, zip, ...)
         "img_files_count": sum(k == "image" for k in kinds),
         "output_tokens": len(enc.encode(output)),
     }
