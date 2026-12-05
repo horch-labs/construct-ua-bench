@@ -22,7 +22,7 @@ To complete this task, carefully review the context. Follow these rules when fil
 3. However, some information that is not explicitly stated in the document may still be confidently inferred from the context.
 Examples of such confident inferences include:
 * filling in the price including VAT for an item (if VAT applies to it), even though only the price excluding VAT is stated;
-* determining the item classification from its description, according to the classification used in Ukrainian legal documents;
+* determining the item classification from its description, according to the classification used in Ukrainian legal documents, and refining it to a more specific code where possible;
 * determining the region from the locality;
 * updating the delivery end date if the contract has been extended;
 * determining the currency;
@@ -30,9 +30,10 @@ Examples of such confident inferences include:
 4. The filled-in contract should reflect the latest version of the contract based on the entire context, taking into account all additional agreements, supplementary documents, etc.
 5. Monetary amounts should be rounded to two decimal places.
 6. If VAT does not apply to an item, fill in its value with amount equal to amountNet and valueAddedTaxIncluded set to false.
-7. Items should be classified according to ДК 021:2015.
-8. Unit codes should follow UN/CEFACT.
-9. For all date fields, return only the date. The time can be omitted by setting it to 00:00:00 and the timezone to GMT+0 (e.g. 2024-03-31T00:00:00+00:00).
+7. If it is not stated whether VAT applies to an item, and this cannot be inferred from the context, fill in only amount and skip amountNet and valueAddedTaxIncluded.
+8. Items should be classified according to ДК 021:2015.
+9. Unit codes should follow UN/CEFACT.
+10. Date fields should contain only the date: set the time to 00:00:00 and the timezone to UTC (e.g., 2024-03-31T00:00:00+00:00).
 
 Return only the JSON extracted from the documents as your response.
 """
