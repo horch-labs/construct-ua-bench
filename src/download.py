@@ -1,4 +1,4 @@
-"""Download the contents of a private Google Drive folder (recursively) into ./data.
+"""Download the contents of a private Google Drive folder (recursively) into ./bench.
 
 Authentication uses the Drive API with an OAuth "Desktop app" client:
 
@@ -16,8 +16,8 @@ Google Docs / Sheets / Slides / Drawings are exported (docx / xlsx / pptx / png)
 Google-native types (forms, sites, ...) are skipped. Shortcuts are followed.
 
 Usage:
-    python -m src.download                          # default folder -> ./data
-    python -m src.download --folder <ID or URL> --out data
+    python -m src.download                          # default folder -> ./bench
+    python -m src.download --folder <ID or URL> --out bench
 """
 
 import argparse
@@ -34,8 +34,10 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaIoBaseDownload
 
+from .config import (BENCH_DIR, GDRIVE_BENCH_FOLDER_ID, GDRIVE_CLIENT_SECRET_PATH,
+                     GDRIVE_TOKEN_PATH)
+
 SCOPES = ["https://www.googleapis.com/auth/drive.readonly"]
-DEFAULT_FOLDER = "13lPpHatOFHesjns2aR-5LlCqpaV479rg"  # "the bench itself" (see README)
 FOLDER_MIME = "application/vnd.google-apps.folder"
 SHORTCUT_MIME = "application/vnd.google-apps.shortcut"
 EXPORTS = {
@@ -170,12 +172,12 @@ def download_item(service, item: dict, out: Path, stats: dict, seen: set) -> Non
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--folder", default=os.getenv("GDRIVE_FOLDER", DEFAULT_FOLDER),
+    p.add_argument("--folder", default=os.getenv("GDRIVE_FOLDER", GDRIVE_BENCH_FOLDER_ID),
                    help="Drive folder id or URL (default: %(default)s)")
-    p.add_argument("--out", type=Path, default=Path("data"))
+    p.add_argument("--out", type=Path, default=BENCH_DIR)
     p.add_argument("--client-secret", type=Path,
-                   default=Path(os.getenv("GDRIVE_CLIENT_SECRET", "client_secret.json")))
-    p.add_argument("--token", type=Path, default=Path(os.getenv("GDRIVE_TOKEN", "token.json")))
+                   default=Path(os.getenv("GDRIVE_CLIENT_SECRET", GDRIVE_CLIENT_SECRET_PATH)))
+    p.add_argument("--token", type=Path, default=Path(os.getenv("GDRIVE_TOKEN", GDRIVE_TOKEN_PATH)))
     p.add_argument("--no-browser", action="store_true", help="print the consent URL instead of opening a browser")
     args = p.parse_args()
 

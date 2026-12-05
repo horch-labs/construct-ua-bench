@@ -1,0 +1,26 @@
+"""Project-wide constants shared between modules. Paths are anchored at the repo root,
+so scripts work from any cwd. Module-specific tuning stays in its own module."""
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# datasets
+BENCH_DIR = ROOT / "bench"  # the bench, mirrored from Google Drive by src.download
+DATA_DIR = ROOT / "data"  # raw sample written by src.fetch
+
+# resources
+SIMPLE_SCHEMA_PATH = ROOT / "src" / "schemas" / "simple_schema.json"
+ABBREVIATIONS_PATH = ROOT / "src" / "abbreviations.txt"
+
+# state
+COUNT_STATE_DIR = ROOT / ".cache" / "count"
+
+# Google Drive (src.download); both files are gitignored
+GDRIVE_CLIENT_SECRET_PATH = ROOT / "client_secret.json"
+GDRIVE_TOKEN_PATH = ROOT / "token.json"
+GDRIVE_BENCH_FOLDER_ID = "13lPpHatOFHesjns2aR-5LlCqpaV479rg"  # "the bench itself" (README)
+
+# Prozorro API
+PROZORRO_API = "https://public-api.prozorro.gov.ua/api/2.5"
+SIGNED_STATUSES = {"active", "terminated"}

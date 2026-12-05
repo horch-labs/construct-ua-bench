@@ -3,6 +3,8 @@ import json
 import re
 from pathlib import Path
 
+from .config import ABBREVIATIONS_PATH, SIMPLE_SCHEMA_PATH
+
 DATE_KEYS = {"dateSigned", "startDate", "endDate"}
 _DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:[T ].*)?$")
 
@@ -14,8 +16,6 @@ def _to_date(value):
         if m:
             return m.group(1)
     return value
-
-ABBREVIATIONS_PATH = Path(__file__).resolve().parent / "abbreviations.txt"
 
 def load_abbreviations(path=ABBREVIATIONS_PATH) -> list[tuple[str, str]]:
     """Read `<regex> => <short>` rules, one per line; blank lines and `#` comments are skipped.
@@ -59,8 +59,6 @@ def _walk(obj, key=None):
     if isinstance(obj, str):
         return normalize_text(obj)
     return obj
-
-SIMPLE_SCHEMA_PATH = "./schemas/simple_schema.json"
 
 def load_schema(path=SIMPLE_SCHEMA_PATH) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))

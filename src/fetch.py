@@ -19,7 +19,7 @@ with its year, so the script can be stopped and started again without re-checkin
 and per-year counts come from a query instead of being held in memory.
 
 Usage:
-    python -m src.fetch --out docs --per-year 1000 --years 2016-2026
+    python -m src.fetch --out data --per-year 1000 --years 2016-2026
 """
 
 import argparse
@@ -35,7 +35,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .count import API, SIGNED, fetch
+from .config import DATA_DIR, PROZORRO_API as API, SIGNED_STATUSES as SIGNED
+from .count import fetch
 from .normalize import load_schema, project
 
 SIGNATURE_FORMATS = {"application/pkcs7-signature", "application/pkcs7-mime", "application/x-pkcs7-signature"}
@@ -180,7 +181,7 @@ class State:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", default="docs", help="output root (default: docs)")
+    parser.add_argument("--out", type=Path, default=DATA_DIR, help="output root (default: %(default)s)")
     parser.add_argument("--per-year", type=int, default=1000)
     parser.add_argument("--years", default="2016-2026", help="range like 2016-2026")
     parser.add_argument("--window-years", type=int, default=2, help="modification window after the year start")

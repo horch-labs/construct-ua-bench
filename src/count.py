@@ -19,9 +19,9 @@ import time
 import urllib.request
 from pathlib import Path
 
-API = "https://public-api.prozorro.gov.ua/api/2.5"
+from .config import COUNT_STATE_DIR, PROZORRO_API as API, SIGNED_STATUSES as SIGNED
+
 START_URL = f"{API}/contracts?limit=1000&opt_fields=status,dateCreated"
-SIGNED = {"active", "terminated"}
 
 
 def fetch(url, retries=5):
@@ -50,7 +50,7 @@ def summary(db) -> dict:
     }
 
 
-def count(state_dir=".cache/count", log_every=100) -> dict:
+def count(state_dir=COUNT_STATE_DIR, log_every=100) -> dict:
     state_dir = Path(state_dir)
     state_dir.mkdir(parents=True, exist_ok=True)
     state_path = state_dir / "count_state.json"
@@ -83,5 +83,5 @@ def count(state_dir=".cache/count", log_every=100) -> dict:
 
 
 if __name__ == "__main__":
-    result = count(sys.argv[1] if len(sys.argv) > 1 else ".cache/count")
+    result = count(sys.argv[1] if len(sys.argv) > 1 else COUNT_STATE_DIR)
     print(json.dumps(result, indent=2))

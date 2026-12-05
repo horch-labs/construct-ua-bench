@@ -4,12 +4,13 @@ from pathlib import Path
 from rich import print 
 
 from .doc import doc_to_images, is_supported
+from .config import BENCH_DIR
 from .eval import evaluate
 from .llm import call_llm
 from .normalize import load_schema, normalize
 from .prompts import BASE_TEMPLATE
 
-_data_path = './docs'
+_data_path = BENCH_DIR
 
 
 def _ordered_documents(contract_dir: Path, data: dict) -> list:
