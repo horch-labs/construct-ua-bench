@@ -15,7 +15,6 @@ def _to_date(value):
             return m.group(1)
     return value
 
-DOCS_DIR = Path(__file__).resolve().parent.parent / "docs"
 ABBREVIATIONS_PATH = Path(__file__).resolve().parent / "abbreviations.txt"
 
 def load_abbreviations(path=ABBREVIATIONS_PATH) -> list[tuple[str, str]]:
@@ -61,7 +60,7 @@ def _walk(obj, key=None):
         return normalize_text(obj)
     return obj
 
-SIMPLE_SCHEMA_PATH = DOCS_DIR / "simple_schema.json"
+SIMPLE_SCHEMA_PATH = "./schemas/simple_schema.json"
 
 def load_schema(path=SIMPLE_SCHEMA_PATH) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
@@ -94,7 +93,7 @@ def project(contract: dict, schema: dict) -> dict:
 def normalize(contract: dict) -> dict:
     """Return a normalized copy of the contract.
 
-    - keeps only fields from docs/simple_schema.json
+    - keeps only fields from schemas/simple_schema.json
     - dates reduced to YYYY-MM-DD (dateSigned, period.*, items[].deliveryDate.*)
     - other strings passed through normalize_text (lowercase, abbreviations, spacing)
     """

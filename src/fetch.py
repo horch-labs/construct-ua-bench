@@ -3,7 +3,7 @@
 For every year in --years the script collects --per-year contracts created that year
 (by `dateCreated`) and stores each one as
 
-    <out>/<contractID>/contract.json   # {"data": <contract projected to docs/simple_schema.json>}
+    <out>/<contractID>/contract.json   # {"data": <contract projected to schemas/simple_schema.json>}
     <out>/<contractID>/documents/...   # attached files under their original titles
 
 How contracts are picked: the public feed is ordered by modification time and accepts a
