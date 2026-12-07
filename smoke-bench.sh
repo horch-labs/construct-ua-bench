@@ -13,9 +13,9 @@ RUNS=(
   "anthropic claude-haiku-5-5"
   "cohere command-a-plus-05-2026"
   "mistral mistral-small-latest"
-  "openrouter google/gemma-4-31b-it:free"
+  "openrouter nemotron-3.5-super-vl:free"
   "deepseek deepseek-flash"
-  "zai glm-4.6v-flash"
+  "zai glm-5.3-flash"
   "gemini gemini-4-hydrogen"
 )
 
