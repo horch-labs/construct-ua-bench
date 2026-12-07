@@ -3,7 +3,7 @@ import json
 import re
 from pathlib import Path
 
-from .constants import ABBREVIATIONS_PATH, SIMPLE_SCHEMA_PATH
+from .constants import ABBREVIATIONS_PATH, FULL_SCHEMA_PATH
 
 DATE_KEYS = {"dateSigned", "startDate", "endDate"}
 _DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:[T ].*)?$")
@@ -60,7 +60,7 @@ def _walk(obj, key=None):
         return normalize_text(obj)
     return obj
 
-def load_schema(path=SIMPLE_SCHEMA_PATH) -> dict:
+def load_schema(path=FULL_SCHEMA_PATH) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 def _properties(node: dict, defs: dict) -> dict:
@@ -126,7 +126,7 @@ def project(contract: dict, schema: dict) -> dict:
 def normalize(contract: dict) -> dict:
     """Return a normalized copy of the contract.
 
-    - keeps only fields from schemas/simple_schema.json
+    - keeps only fields from schemas/full_schema.json
     - dates reduced to YYYY-MM-DD (dateSigned, period.*, items[].deliveryDate.*)
     - other strings passed through normalize_text (lowercase, abbreviations, spacing)
     """

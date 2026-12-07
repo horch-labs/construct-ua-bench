@@ -2,7 +2,7 @@
 
 Both contracts are expected to be passed through `normalize` first.
 
-Every leaf field of simple_schema.json is mapped to a metric in FIELD_METRICS.
+Every leaf field of full_schema.json is mapped to a metric in FIELD_METRICS.
 A metric takes (gold, pred) and returns 1 (match) or 0.
 
 Lists (items, suppliers) are aligned greedily before comparison: the most similar

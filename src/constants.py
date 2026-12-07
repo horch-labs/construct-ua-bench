@@ -10,7 +10,7 @@ BENCH_DIR = ROOT / "bench"  # the bench, mirrored from Google Drive by src.downl
 DATA_DIR = ROOT / "data"  # raw sample written by src.fetch
 
 # resources
-SIMPLE_SCHEMA_PATH = ROOT / "src" / "schemas" / "simple_schema.json"
+FULL_SCHEMA_PATH = ROOT / "src" / "schemas" / "full_schema.json"
 ABBREVIATIONS_PATH = ROOT / "src" / "abbreviations.txt"
 
 # state
