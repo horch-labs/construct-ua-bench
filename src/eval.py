@@ -28,18 +28,8 @@ STRING_THRESHOLD = 0.8
 # ---------- metrics: (gold, pred) -> 0 | 1 ----------
 
 def exact(gold, pred) -> int:
-    """Exact equality: dates (YYYY-MM-DD), booleans, codes and identifiers."""
+    """Exact equality: dates (YYYY-MM-DD), numbers, booleans, codes and identifiers."""
     return int(gold == pred)
-
-
-def number(gold, pred) -> int:
-    """Numeric equality, accepts numbers returned as strings ("14 199,00")."""
-    try:
-        if isinstance(pred, str):
-            pred = pred.replace(" ", "").replace(",", ".")
-        return int(float(pred) == float(gold))
-    except (TypeError, ValueError):
-        return 0
 
 
 def similarity(a, b) -> float:
@@ -79,18 +69,18 @@ FIELD_METRICS = {
     "dateSigned": exact,
     "period.startDate": exact,
     "period.endDate": exact,
-    "value.amount": number,
-    "value.amountNet": number,
+    "value.amount": exact,
+    "value.amountNet": exact,
     "value.currency": exact,
     "value.valueAddedTaxIncluded": exact,
     **{f"buyer.{k}": m for k, m in ORGANIZATION.items()},
     **{f"suppliers[].{k}": m for k, m in ORGANIZATION.items()},
     "items[].description": fuzzy,
-    "items[].quantity": number,
+    "items[].quantity": exact,
     "items[].unit.code": exact,
     "items[].unit.name": fuzzy,
-    "items[].unit.value.amount": number,
-    "items[].unit.value.amountNet": number,
+    "items[].unit.value.amount": exact,
+    "items[].unit.value.amountNet": exact,
     "items[].unit.value.currency": exact,
     "items[].unit.value.valueAddedTaxIncluded": exact,
     "items[].classification.scheme": exact,

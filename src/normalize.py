@@ -78,10 +78,9 @@ _DROP = object()  # marks a value whose shape contradicts the schema
 def _project(obj, node: dict, defs: dict):
     """Project obj onto the schema node; returns _DROP if obj has the wrong shape.
 
-    The shape the schema expects decides, not the shape of the data: a list where an object
-    is expected (or the other way round), or a list/object where a plain value is expected,
-    is dropped. None is kept (it means "no value", not a wrong shape). Wrong plain types
-    (e.g. "104.5" for a number) are kept and left to the metrics.
+    The type the schema expects decides, not the type of the data: any value whose type
+    differs from the schema (a list where an object is expected, "104.5" where a number is
+    expected, etc.) is dropped. None is kept (it means "no value", not a wrong type).
     """
     if "$ref" in node:
         return _project(obj, defs[node["$ref"].split("/")[-1]], defs)
@@ -102,9 +101,21 @@ def _project(obj, node: dict, defs: dict):
             return obj
         projected = {k: _project(obj[k], sub, defs) for k, sub in props.items() if k in obj}
         return {k: v for k, v in projected.items() if v is not _DROP}
-    if expected is not None and isinstance(obj, (list, dict)):  # plain value expected
+    if expected is not None and not _is_type(obj, expected):
         return _DROP
     return obj
+
+def _is_type(value, expected: str) -> bool:
+    # bool is a subclass of int in Python, so it has to be excluded from the numeric types.
+    if expected == "string":
+        return isinstance(value, str)
+    if expected == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if expected == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if expected == "boolean":
+        return isinstance(value, bool)
+    return True  # unknown type: keep
 
 def project(contract: dict, schema: dict) -> dict:
     """Keep only the fields described by the schema (nested objects and lists included);
