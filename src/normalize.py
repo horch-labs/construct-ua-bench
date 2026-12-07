@@ -38,15 +38,19 @@ def compile_abbreviations(rules) -> list[tuple[re.Pattern, str]]:
 _ABBREV_RE = compile_abbreviations(load_abbreviations())
 _QUOTES_RE = re.compile(r"[«»\"„“”]")
 _APOSTROPHES_RE = re.compile(r"[’ʼ`ʹ]")
+_PUNCT_RE = re.compile(r"[^\w\s'\"]")  # everything except letters, digits, spaces, apostrophes and quotes
 
 def normalize_text(text: str) -> str:
     """Canonical form of a free-text value: lowercase, unified quotes/apostrophes,
-    common Ukrainian words reduced to one abbreviation, collapsed whitespace."""
+    common Ukrainian words reduced to one abbreviation, punctuation replaced by spaces,
+    collapsed whitespace."""
     text = text.casefold() # pretty much the same as `lower`` but is more reliable for some languages  
     text = _APOSTROPHES_RE.sub("'", text)
     text = _QUOTES_RE.sub("\"", text)
     for pattern, short in _ABBREV_RE:
         text = pattern.sub(short, text)
+    # after abbreviations: their patterns rely on "-" and "." ("фізична особа - підприємець")
+    text = _PUNCT_RE.sub(" ", text)
     return " ".join(text.split())
 
 def _walk(obj, key=None):
@@ -128,7 +132,7 @@ def normalize(contract: dict, schema: dict | None = None) -> dict:
 
     - keeps only fields from `schema` (default: schemas/full_schema.json)
     - dates reduced to YYYY-MM-DD (dateSigned, period.*, items[].deliveryDate.*)
-    - other strings passed through normalize_text (lowercase, abbreviations, spacing)
+    - other strings passed through normalize_text (lowercase, abbreviations, punctuation, spacing)
     """
     contract = project(copy.deepcopy(contract), schema if schema is not None else load_schema())
     return _walk(contract)
