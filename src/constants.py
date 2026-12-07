@@ -11,6 +11,7 @@ DATA_DIR = ROOT / "data"  # raw sample written by src.fetch
 
 # resources
 FULL_SCHEMA_PATH = ROOT / "src" / "schemas" / "full_schema.json"
+DET_SCHEMA_PATH = ROOT / "src" / "schemas" / "det_schema.json"
 ABBREVIATIONS_PATH = ROOT / "src" / "abbreviations.txt"
 
 # state

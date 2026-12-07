@@ -123,12 +123,12 @@ def project(contract: dict, schema: dict) -> dict:
     projected = _project(contract, schema, schema.get("$defs", {}))
     return {} if projected is _DROP or projected is None else projected
 
-def normalize(contract: dict) -> dict:
+def normalize(contract: dict, schema: dict | None = None) -> dict:
     """Return a normalized copy of the contract.
 
-    - keeps only fields from schemas/full_schema.json
+    - keeps only fields from `schema` (default: schemas/full_schema.json)
     - dates reduced to YYYY-MM-DD (dateSigned, period.*, items[].deliveryDate.*)
     - other strings passed through normalize_text (lowercase, abbreviations, spacing)
     """
-    contract = project(copy.deepcopy(contract), load_schema())
+    contract = project(copy.deepcopy(contract), schema if schema is not None else load_schema())
     return _walk(contract)

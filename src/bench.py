@@ -4,12 +4,12 @@ from pathlib import Path
 from rich import print 
 
 from .doc import doc_to_images
-from .constants import BENCH_DIR
+from .constants import BENCH_DIR, DET_SCHEMA_PATH, FULL_SCHEMA_PATH
 from .eval import evaluate
 from .llm import call_llm
 from .normalize import load_schema, normalize
 from .prompts import (
-    BASE_TEMPLATE,
+    ONE_SHOT_DET_TEMPLATE,
     ONE_SHOT_TEMPLATE
 )
 
@@ -17,6 +17,13 @@ _data_path = BENCH_DIR
 
 # LiteLLM provider prefixes we have API keys for in .env (<PROVIDER>_API_KEY)
 PROVIDERS = ("openai", "anthropic", "gemini", "deepseek", "groq", "zai", "cohere", "mistral", "openrouter")
+
+# schema variant -> (schema file, prompt template); the schema is both shown to the model
+# and used to project gold and pred before evaluation, so only its fields are scored
+SCHEMAS = {
+    "full": (FULL_SCHEMA_PATH, ONE_SHOT_TEMPLATE),
+    "det": (DET_SCHEMA_PATH, ONE_SHOT_DET_TEMPLATE),
+}
 
 
 def _ordered_documents(contract_dir: Path, data: dict) -> list:
@@ -54,8 +61,8 @@ def iter_contracts(data_path=_data_path, contract_ids=None):
         yield {"contract_id": contract_dir.name, "gold": data, "documents": documents}
 
 
-def build_prompt(schema: dict) -> str:
-    return ONE_SHOT_TEMPLATE.replace("{{JSON_SCHEMA}}", json.dumps(schema, ensure_ascii=False, indent=2))
+def build_prompt(schema: dict, template: str = ONE_SHOT_TEMPLATE) -> str:
+    return template.replace("{{JSON_SCHEMA}}", json.dumps(schema, ensure_ascii=False, indent=2))
 
 if __name__ == "__main__":
     import argparse
@@ -73,6 +80,8 @@ if __name__ == "__main__":
                         help="LiteLLM provider; its API key is read from .env (default: %(default)s)")
     parser.add_argument("--contract", action="append", dest="contracts", metavar="ID",
                         help="only run this contract id (repeatable); default: all contracts")
+    parser.add_argument("--schema", default="full", choices=SCHEMAS,
+                        help="schema (and matching prompt) to extract and evaluate with (default: %(default)s)")
     args = parser.parse_args()
 
     missing = [c for c in args.contracts or [] if not (_data_path / c / "contract.json").is_file()]
@@ -80,7 +89,9 @@ if __name__ == "__main__":
         raise SystemExit(f"unknown contract id(s) in {_data_path}: {', '.join(missing)}")
 
     model = f"{args.provider}/{args.model}"  # LiteLLM routes by "<provider>/<model>"
-    prompt = build_prompt(load_schema())
+    schema_path, template = SCHEMAS[args.schema]
+    schema = load_schema(schema_path)
+    prompt = build_prompt(schema, template)
 
     totals = {"contracts": 0, "failed": 0, "pages": 0, "tp": 0, "wrong": 0, "fn": 0, "fp": 0,
               "prompt_tokens": 0, "completion_tokens": 0, "cost": 0.0, "cost_known": True}
@@ -112,7 +123,7 @@ if __name__ == "__main__":
         else:
             totals["cost"] += usage["cost"]
 
-        result = evaluate(normalize(sample["gold"]), normalize(pred))
+        result = evaluate(normalize(sample["gold"], schema), normalize(pred, schema))
         for k in ("tp", "wrong", "fn", "fp"):
             totals[k] += result[k]
         per_contract.append((result["precision"], result["recall"], result["f1"]))
@@ -136,6 +147,7 @@ if __name__ == "__main__":
 
     print("\n===== summary =====")
     print(f"model:     {model}")
+    print(f"schema:    {args.schema} ({schema_path.name})")
     print(f"contracts: {totals['contracts']} ({totals['failed']} failed), pages: {totals['pages']}")
     print(f"fields:    tp={tp} wrong={wrong} fn={fn} fp={fp}")
     print(f"micro:     P={precision:.3f} R={recall:.3f} F1={f1:.3f}")
