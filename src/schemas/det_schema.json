@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Prozorro Contract (simplified)",
+  "description": "Subset of api_schema.json with fields that can be extracted from the text of a contract PDF. Validates the `data` of GET /api/2.5/contracts/{id}.",
+  "type": "object",
+  "properties": {
+    "contractNumber": {
+      "type": "string"
+    },
+    "dateSigned": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "period": {
+      "$ref": "#/$defs/Period",
+      "description": "Строк дії договору"
+    },
+    "value": {
+      "$ref": "#/$defs/ContractValue"
+    },
+    "buyer": {
+      "$ref": "#/$defs/Organization",
+      "description": "Замовник"
+    },
+    "suppliers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Organization"
+      }
+    }
+  },
+  "$defs": {
+    "Period": {
+      "type": "object",
+      "properties": {
+        "startDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "Value": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "default": "UAH"
+        },
+        "valueAddedTaxIncluded": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ContractValue": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Value"
+        }
+      ],
+      "properties": {
+        "amountNet": {
+          "type": "number",
+          "description": "Сума без ПДВ"
+        }
+      }
+    },
+    "Identifier": {
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "type": "string",
+          "description": "UA-EDR, UA-IPN ..."
+        },
+        "id": {
+          "type": "string",
+          "description": "ЄДРПОУ / РНОКПП"
+        }
+      }
+    },
+    "Organization": {
+      "type": "object",
+      "properties": {
+        "identifier": {
+          "$ref": "#/$defs/Identifier"
+        }
+      }
+    }
+  }
+}
