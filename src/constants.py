@@ -16,6 +16,7 @@ ABBREVIATIONS_PATH = ROOT / "src" / "abbreviations.txt"
 
 # state
 COUNT_STATE_DIR = ROOT / ".cache" / "count"
+BENCH_DB_PATH = ROOT / "results" / "bench.sqlite"  # bench results, one row per contract per run
 
 # Google Drive (src.download); both files are gitignored
 GDRIVE_CLIENT_SECRET_PATH = ROOT / "client_secret.json"

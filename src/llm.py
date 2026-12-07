@@ -56,6 +56,8 @@ def call_llm(prompt: str, images: list, model: str, **kwargs) -> tuple:
     """Send the prompt and page images to `model`.
 
     Returns (contract dict, usage dict with prompt/completion/total tokens and cost).
+    If the reply is not valid JSON, the call was still paid for: the raised error carries
+    the usage as `e.usage`.
     Extra kwargs (temperature, max_tokens, api_base, timeout, ...) go straight to litellm.completion.
     """
     content = [{"type": "text", "text": prompt}] + [_image_part(img) for img in images]
@@ -64,4 +66,9 @@ def call_llm(prompt: str, images: list, model: str, **kwargs) -> tuple:
         messages=[{"role": "user", "content": content}],
         **kwargs,
     )
-    return parse_json(response.choices[0].message.content), _usage(response)
+    usage = _usage(response)
+    try:
+        return parse_json(response.choices[0].message.content or ""), usage
+    except Exception as e:
+        e.usage = usage
+        raise
