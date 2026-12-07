@@ -47,7 +47,7 @@ def iter_contracts(data_path=_data_path, contract_ids=None, skip=()):
     ids in `skip` are left out before their documents are rendered).
 
     Each sample: {"contract_id", "gold" (normalized API data), "documents": [{"name", "images"}]}
-    where images are PNG bytes, one per page.
+    where images are JPEG bytes, one per page.
     """
     for contract_dir in sorted(Path(data_path).iterdir()):
         contract_file = contract_dir / "contract.json"

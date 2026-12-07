@@ -15,9 +15,9 @@ _FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL)
 
 
 def _image_part(image) -> dict:
-    """PNG bytes (or a ready data:/http URL string) -> OpenAI-style image content part."""
+    """JPEG bytes (or a ready data:/http URL string) -> OpenAI-style image content part."""
     if isinstance(image, (bytes, bytearray)):
-        url = "data:image/png;base64," + base64.b64encode(image).decode("ascii")
+        url = "data:image/jpeg;base64," + base64.b64encode(image).decode("ascii")
     else:
         url = str(image)
     return {"type": "image_url", "image_url": {"url": url}}

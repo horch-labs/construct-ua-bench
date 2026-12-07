@@ -1,4 +1,4 @@
-"""Convert contract documents to page images (PNG bytes, one per page).
+"""Convert contract documents to page images (JPEG bytes, one per page).
 
 The format is detected from the file content where possible, not trusted from the extension
 (some PDFs are named like "... від 12.10.2018"):
@@ -25,6 +25,7 @@ from .constants import SIGNATURE_EXT
 OFFICE_EXT = {".doc", ".docx", ".rtf", ".odt", ".xls", ".xlsx", ".ods", ".ppt", ".pptx", ".odp"}
 ARCHIVE_EXT = {".zip", ".7z", ".rar"}
 DPI = 150  # pages render at 150 px per inch: A4 -> ~1240 x 1754 px
+JPEG_QUALITY = 75  # ~6x smaller than PNG, no visible loss on scans; keeps 100+ page docs under API request limits
 IMAGE_MAGIC = (b"\xff\xd8\xff", b"\x89PNG", b"BM", b"II*\x00", b"MM\x00*", b"GIF8", b"RIFF")
 ARCHIVE_MAGIC = (b"PK\x03\x04", b"7z\xbc\xaf\x27\x1c", b"Rar!")
 
@@ -73,7 +74,7 @@ def _render(doc: pymupdf.Document, no_upscale: bool = False) -> list:
             info = page.get_images(full=True)
             if info and page.rect.width:
                 zoom = min(zoom, info[0][2] / page.rect.width)  # native pixel width / page width
-        images.append(page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).tobytes("png"))
+        images.append(page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).tobytes("jpg", jpg_quality=JPEG_QUALITY))
     return images
 
 
@@ -92,7 +93,7 @@ def _archive_to_images(path: Path) -> list:
 
 
 def doc_to_images(path, max_pages=None) -> list:
-    """Return the document's pages as a list of PNG images (bytes); [] for signatures."""
+    """Return the document's pages as a list of JPEG images (bytes); [] for signatures."""
     path = Path(path)
     kind = file_kind(path)
     if kind == "signature":
