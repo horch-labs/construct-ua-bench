@@ -36,17 +36,15 @@ def compile_abbreviations(rules) -> list[tuple[re.Pattern, str]]:
     return [(re.compile(rf"(?<!\w)(?:{pattern})(?!\w)\.?", re.IGNORECASE), short) for pattern, short in rules]
 
 _ABBREV_RE = compile_abbreviations(load_abbreviations())
-_QUOTES_RE = re.compile(r"[«»\"„“”]")
 _APOSTROPHES_RE = re.compile(r"[’ʼ`ʹ]")
-_PUNCT_RE = re.compile(r"[^\w\s'\"]")  # everything except letters, digits, spaces, apostrophes and quotes
+_PUNCT_RE = re.compile(r"[^\w\s']")  # everything except letters, digits, spaces, apostrophes
 
 def normalize_text(text: str) -> str:
-    """Canonical form of a free-text value: lowercase, unified quotes/apostrophes,
-    common Ukrainian words reduced to one abbreviation, punctuation replaced by spaces,
-    collapsed whitespace."""
+    """Canonical form of a free-text value: lowercase, unified apostrophes,
+    common Ukrainian words reduced to one abbreviation, punctuation (quotes included)
+    replaced by spaces, collapsed whitespace."""
     text = text.casefold() # pretty much the same as `lower`` but is more reliable for some languages  
     text = _APOSTROPHES_RE.sub("'", text)
-    text = _QUOTES_RE.sub("\"", text)
     for pattern, short in _ABBREV_RE:
         text = pattern.sub(short, text)
     # after abbreviations: their patterns rely on "-" and "." ("фізична особа - підприємець")
