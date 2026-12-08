@@ -6,6 +6,7 @@ The format is detected from the file content where possible, not trusted from th
 - PDF: rendered with PyMuPDF at DPI (150).
 - Images (jpg, png, bmp, tiff incl. multi-page, gif, webp): rendered with PyMuPDF at the same
   dpi, but never upscaled beyond the image's own pixel size.
+- Every page is downscaled (aspect kept) so its longest side is at most MAX_SIDE (2000) px.
 - Office formats (doc, docx, rtf, odt, xls, xlsx, ods, ppt, pptx, odp): converted to PDF with
   LibreOffice (`soffice` must be on PATH), then rendered.
 - Archives (zip, 7z, rar): unpacked with `7z` (must be on PATH); every member is converted
@@ -25,6 +26,7 @@ from .constants import SIGNATURE_EXT
 OFFICE_EXT = {".doc", ".docx", ".rtf", ".odt", ".xls", ".xlsx", ".ods", ".ppt", ".pptx", ".odp"}
 ARCHIVE_EXT = {".zip", ".7z", ".rar"}
 DPI = 150  # pages render at 150 px per inch: A4 -> ~1240 x 1754 px
+MAX_SIDE = 2000  # longest side of a rendered page, px; keeps provider image limits safe
 JPEG_QUALITY = 75  # ~6x smaller than PNG, no visible loss on scans; keeps 100+ page docs under API request limits
 IMAGE_MAGIC = (b"\xff\xd8\xff", b"\x89PNG", b"BM", b"II*\x00", b"MM\x00*", b"GIF8", b"RIFF")
 ARCHIVE_MAGIC = (b"PK\x03\x04", b"7z\xbc\xaf\x27\x1c", b"Rar!")
@@ -71,9 +73,11 @@ def _render(doc: pymupdf.Document, no_upscale: bool = False) -> list:
     for page in doc:
         zoom = DPI / 72  # PDF sizes are in points (1/72 inch), so zoom = pixels per point
         if no_upscale:
-            info = page.get_images(full=True)
+            # get_images() is empty for pages opened from image files; get_image_info() is not
+            info = page.get_image_info()
             if info and page.rect.width:
-                zoom = min(zoom, info[0][2] / page.rect.width)  # native pixel width / page width
+                zoom = min(zoom, info[0]["width"] / page.rect.width)  # native pixel width / page width
+        zoom = min(zoom, MAX_SIDE / max(page.rect.width, page.rect.height))  # downscale, keep aspect
         images.append(page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).tobytes("jpg", jpg_quality=JPEG_QUALITY))
     return images
 
