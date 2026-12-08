@@ -15,12 +15,19 @@ Each leaf gets one status:
           (the model stated something false AND did not find the true value)
 - fn:     present in gold, missing in pred
 - fp:     present in pred, missing in gold
+
+Gold objects may carry `_alternatives`: a list of partial patches, each deep-merged
+into the object gives another acceptable answer (e.g. unit {code: "PK", _alternatives:
+[{code: "NMP"}]} accepts PK or NMP). For every such object the variant that scores best
+against the prediction is used (resolved after list alignment, nested ones included).
 """
 
 import re
 from functools import partial
 
 from rapidfuzz import fuzz
+
+from .normalize import ALTERNATIVES
 
 STRING_THRESHOLD = 0.7
 
@@ -118,6 +125,53 @@ def align(gold: list, pred: list, key: str) -> tuple:
     return pairs, unmatched
 
 
+# ---------- gold alternatives ----------
+
+def _merge(base, patch):
+    """Deep-merge patch into base: dicts are merged key by key, anything else is replaced."""
+    if not isinstance(base, dict) or not isinstance(patch, dict):
+        return patch
+    return {**base, **{k: _merge(base.get(k), v) for k, v in patch.items()}}
+
+
+def gold_variants(obj: dict) -> list[dict]:
+    """The object itself followed by each of its `_alternatives` applied to it."""
+    base = {k: v for k, v in obj.items() if k != ALTERNATIVES}
+    return [base] + [_merge(base, alt) for alt in obj.get(ALTERNATIVES, [])]
+
+
+def strip_alternatives(obj):
+    if isinstance(obj, dict):
+        return {k: strip_alternatives(v) for k, v in obj.items() if k != ALTERNATIVES}
+    if isinstance(obj, list):
+        return [strip_alternatives(v) for v in obj]
+    return obj
+
+
+def _resolve(gold, pred, path: str):
+    """Replace every gold object having `_alternatives` with its variant closest to pred.
+
+    Variants are ranked by (tp, -errors) over their leaves; on ties the original wins.
+    Children are resolved within each variant first, so nested alternatives combine.
+    """
+    if isinstance(gold, list):  # lists below the top level: no alignment, keep originals
+        return [_resolve(g, None, path) for g in gold]
+    if not isinstance(gold, dict):
+        return gold
+    pred = pred if isinstance(pred, dict) else {}
+    variants = [{k: _resolve(v, pred.get(k), f"{path}.{k}" if path else k) for k, v in variant.items()}
+                for variant in gold_variants(gold)]
+    if len(variants) == 1:
+        return variants[0]
+
+    def rank(variant):
+        statuses = [r["status"] for r in _compare_leaves(variant, pred, path)]
+        tp = statuses.count("tp")
+        return tp, tp - len(statuses)
+
+    return max(variants, key=rank)  # max keeps the first (original) on ties
+
+
 # ---------- walking ----------
 
 def _is_empty(value) -> bool:
@@ -154,20 +208,27 @@ def _record(path, gold, pred, out):
     out.append({"field": path, "gold": gold, "pred": pred, "status": status})
 
 
+def _compare_leaves(gold, pred, prefix: str = "") -> list:
+    """Records for the union of gold and pred leaves (both already alternative-free)."""
+    out = []
+    g_leaves, p_leaves = dict(_leaves(gold or {})), dict(_leaves(pred or {}))
+    for sub in g_leaves.keys() | p_leaves.keys():
+        _record(f"{prefix}.{sub}" if prefix else sub, g_leaves.get(sub), p_leaves.get(sub), out)
+    return out
+
+
 def _compare(gold: dict, pred: dict, out: list) -> None:
     # plain (non-list) fields
-    gold_leaves = dict(_leaves({k: v for k, v in gold.items() if k not in LIST_KEYS}))
-    pred_leaves = dict(_leaves({k: v for k, v in pred.items() if k not in LIST_KEYS}))
-    for path in gold_leaves.keys() | pred_leaves.keys():
-        _record(path, gold_leaves.get(path), pred_leaves.get(path), out)
+    plain_gold = _resolve({k: v for k, v in gold.items() if k not in LIST_KEYS}, pred, "")
+    plain_pred = {k: v for k, v in pred.items() if k not in LIST_KEYS}
+    out += _compare_leaves(plain_gold, plain_pred)
 
     # lists: align, then compare pairs; leftovers are all FN (gold) or FP (pred)
     for list_name, key in LIST_KEYS.items():
         pairs, unmatched = align(gold.get(list_name) or [], pred.get(list_name) or [], key)
         for i, (g, p) in enumerate(pairs):
-            g_leaves, p_leaves = dict(_leaves(g)), dict(_leaves(p or {}))
-            for sub in g_leaves.keys() | p_leaves.keys():
-                _record(f"{list_name}[{i}].{sub}", g_leaves.get(sub), p_leaves.get(sub), out)
+            prefix = f"{list_name}[{i}]"
+            out += _compare_leaves(_resolve(g, p, prefix), p, prefix)
         for j, p in enumerate(unmatched, start=len(pairs)):
             for sub, value in _leaves(p):
                 _record(f"{list_name}[{j}].{sub}", None, value, out)
@@ -181,7 +242,7 @@ def evaluate(gold: dict, pred: dict) -> dict:
     the precision and the recall denominators.
     """
     fields = []
-    _compare(gold or {}, pred or {}, fields)
+    _compare(gold or {}, strip_alternatives(pred or {}), fields)
     fields.sort(key=lambda f: f["field"])
     counts = {s: sum(f["status"] == s for f in fields) for s in ("tp", "wrong", "fn", "fp")}
     tp, wrong, fn, fp = counts["tp"], counts["wrong"], counts["fn"], counts["fp"]

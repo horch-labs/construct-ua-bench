@@ -6,6 +6,7 @@ from pathlib import Path
 from .constants import ABBREVIATIONS_PATH, FULL_SCHEMA_PATH
 
 DATE_KEYS = {"dateSigned", "startDate", "endDate"}
+ALTERNATIVES = "_alternatives"
 _DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:[T ].*)?$")
 
 def _to_date(value):
@@ -102,7 +103,15 @@ def _project(obj, node: dict, defs: dict):
         if not props:  # free-form object
             return obj
         projected = {k: _project(obj[k], sub, defs) for k, sub in props.items() if k in obj}
-        return {k: v for k, v in projected.items() if v is not _DROP}
+        projected = {k: v for k, v in projected.items() if v is not _DROP}
+        # Gold annotation: partial patches of this object that are also correct answers
+        # (see eval.gold_variants). Projected with the same node, empty ones dropped.
+        if isinstance(obj.get(ALTERNATIVES), list):
+            alts = [_project(a, node, defs) for a in obj[ALTERNATIVES]]
+            alts = [a for a in alts if isinstance(a, dict) and a]
+            if alts:
+                projected[ALTERNATIVES] = alts
+        return projected
     if expected is not None and not _is_type(obj, expected):
         return _DROP
     return obj
@@ -128,7 +137,8 @@ def project(contract: dict, schema: dict) -> dict:
 def normalize(contract: dict, schema: dict | None = None) -> dict:
     """Return a normalized copy of the contract.
 
-    - keeps only fields from `schema` (default: schemas/full_schema.json)
+    - keeps only fields from `schema` (default: schemas/full_schema.json), plus
+      `_alternatives` lists of gold objects (projected and normalized the same way)
     - dates reduced to YYYY-MM-DD (dateSigned, period.*, items[].deliveryDate.*)
     - other strings passed through normalize_text (lowercase, abbreviations, punctuation, spacing)
     """
