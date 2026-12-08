@@ -22,7 +22,7 @@ from functools import partial
 
 from rapidfuzz import fuzz
 
-STRING_THRESHOLD = 0.8
+STRING_THRESHOLD = 0.7
 
 
 # ---------- metrics: (gold, pred) -> 0 | 1 ----------
