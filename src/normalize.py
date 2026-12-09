@@ -6,6 +6,9 @@ from pathlib import Path
 from .constants import ABBREVIATIONS_PATH, FULL_SCHEMA_PATH
 
 DATE_KEYS = {"dateSigned", "startDate", "endDate"}
+# Identifiers where whitespace carries no meaning ("УГВ 249/30-23" == "УГВ249/30-23"); removed before
+# normalize_text, so punctuation still separates the parts ("16/12" != "1/612").
+NO_SPACE_KEYS = {"contractNumber"}
 ALTERNATIVES = "_alternatives"
 _DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:[T ].*)?$")
 
@@ -65,6 +68,8 @@ def _walk(obj, key=None):
     if key in DATE_KEYS:
         return _to_date(obj)
     if isinstance(obj, str):
+        if key in NO_SPACE_KEYS:
+            obj = "".join(obj.split())
         return normalize_text(obj)
     return obj
 
@@ -145,6 +150,7 @@ def normalize(contract: dict, schema: dict | None = None) -> dict:
     - keeps only fields from `schema` (default: schemas/full_schema.json), plus
       `_alternatives` lists of gold objects (projected and normalized the same way)
     - dates reduced to YYYY-MM-DD (dateSigned, period.*, items[].deliveryDate.*)
+    - whitespace removed from contractNumber
     - other strings passed through normalize_text (lowercase, abbreviations, punctuation, spacing)
     """
     contract = project(copy.deepcopy(contract), schema if schema is not None else load_schema())
