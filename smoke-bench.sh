@@ -16,6 +16,7 @@ RUNS=(
   "deepseek deepseek-flash"
   "zai glm-5.3-flash"
   "gemini gemini-4-hydrogen"
+  "xai grok-4.3" 
 )
 
 LOG_DIR="results/smoke"

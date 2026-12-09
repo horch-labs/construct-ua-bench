@@ -20,7 +20,7 @@ from .prompts import (
 _data_path = BENCH_DIR
 
 # LiteLLM provider prefixes we have API keys for in .env (<PROVIDER>_API_KEY)
-PROVIDERS = ("openai", "anthropic", "gemini", "deepseek", "groq", "zai", "cohere", "mistral", "openrouter")
+PROVIDERS = ("openai", "anthropic", "gemini", "deepseek", "groq", "zai", "cohere", "mistral", "openrouter", "xai")
 
 # schema variant -> (schema file, prompt template); the schema is both shown to the model
 # and used to project gold and pred before evaluation, so only its fields are scored
