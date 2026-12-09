@@ -38,12 +38,17 @@ def compile_abbreviations(rules) -> list[tuple[re.Pattern, str]]:
 
 _ABBREV_RE = compile_abbreviations(load_abbreviations())
 _APOSTROPHES_RE = re.compile(r"[’ʼ`ʹ]")
+# Latin letters that look identical to Cyrillic ones -> Cyrillic. Models (and gold) mix them up
+# on Ukrainian scans ("C/210-16" with Latin C vs "С/210-16" with Cyrillic Es). Applied before
+# casefold: uppercase B/H/M/T/K only look alike in uppercase (b != в, h != н, ...).
+_HOMOGLYPHS = str.maketrans("ABCEHIKMOPTXYaceiopxy", "АВСЕНІКМОРТХУасеіорху")
 _PUNCT_RE = re.compile(r"[^\w\s']")  # everything except letters, digits, spaces, apostrophes
 
 def normalize_text(text: str) -> str:
     """Canonical form of a free-text value: lowercase, unified apostrophes,
-    common Ukrainian words reduced to one abbreviation, punctuation (quotes included)
-    replaced by spaces, collapsed whitespace."""
+    Latin look-alikes mapped to Cyrillic, common Ukrainian words reduced to one abbreviation,
+    punctuation (quotes included) replaced by spaces, collapsed whitespace."""
+    text = text.translate(_HOMOGLYPHS)
     text = text.casefold() # pretty much the same as `lower`` but is more reliable for some languages  
     text = _APOSTROPHES_RE.sub("'", text)
     for pattern, short in _ABBREV_RE:

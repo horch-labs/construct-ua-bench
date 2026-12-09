@@ -1,6 +1,7 @@
 # One rule per line: <regex> => <canonical short form>
 # Regex is matched case-insensitively on whole words (an optional trailing "." is consumed).
-# Text is casefolded and apostrophes unified to "'" before these rules run,
+# Text is casefolded, Latin look-alike letters mapped to Cyrillic (so write patterns in
+# Cyrillic: "дк", not "dk") and apostrophes unified to "'" before these rules run,
 # so short forms must be lowercase and patterns should use "'" for apostrophes.
 # Rules apply top to bottom, so longer phrases must go first
 # ("приватне акціонерне товариство" before "акціонерне товариство").
@@ -77,6 +78,7 @@
 # documents
 про[еє]ктно[\s-]*кошторисна документація => пкд
 державн(?:ий|ого) класифікатор(?:а)? => дк
+дк\s*-?\s*021(?:\s*[:\-/]\s*2015)? => дк021
 національн(?:ий|ого) класифікатор(?:а)? => нк
 не віднесен(?:і|их) до інших угруповань|н\.\s*в\.\s*і\.\s*у => н.в.і.у.
 торгов(?:а|ої|у) марк(?:а|и|у)|т/м => т/м
