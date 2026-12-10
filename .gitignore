@@ -10,3 +10,6 @@ data/
 client_secret.json
 token.json
 results
+paper/* 
+!paper/main.tex
+!paper/imgs
