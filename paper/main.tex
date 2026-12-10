@@ -26,6 +26,26 @@ Abstract goes here
 
 \section{Introduction}
 
+LLMs are commonly used to extract and structure information from various data sources. 
+One of the most widely applied approach is a structured extraction of an information into JSON following a predefined JSON schema \cite{conor2024}. 
+LLM capabilities for an information extraction (IE) are widely studied and benchmarked \cite{agrawal2022}, \cite{dagdelen2024} \cite{xu2024survey}, 
+however most of the research in IE is highly English-centric that implies that information being extracted is biased to English speaking regions.
+
+To the extent of our knowledge there was no Ukrainian language structured extraction benchmark released before. 
+In this work we present \textbf{ConStruct-UA}, a \textbf{struct}ured extraction benchmark from ukrainian procurument \textbf{con}tracts, that allows to evaluate performance of frontier large language models
+on real Ukrainian government procurument contracts that are publicly available as a part of Ukrainian government efforts in fight with corruption. 
+
+The ConStruct-UA benchmark mainly evaluates the following capabilites of LLMs: 
+
+\begin{enumerate}
+    \item Correct recognition of Ukrainian words and characters;
+    \item Recognition of \emph{handwritten} Ukrainian, which can be often found in documents;
+    \item Understanding of Ukrainian papeworks, items specifications, documents structure and format;
+    \item Managing of a singificant context in a form of unrelated or verbose documents attached to a procuruemnt contract;
+    \item Understanding the effects of changes to initial contract from additional agreements that are defined along with the main contract and change its terms; 
+    \item Extraction of relevant and unambigous information according to the specified JSON schema.   
+\end{enumerate}
+
 \section{Related work}
 
 \section{Data}
@@ -186,6 +206,10 @@ while macro-F1 computes F1 per contract and averages the results.
 
 % I'll ask claude later to format the bibliography properly hate that 
 \begin{thebibliography}{9}
+    \bibitem{conor2024} StructuredRAG: JSON Response Formatting with Large Language Models
+    \bibitem{agrawal2022} M. Agrawal, S. Hegselmann, H. Lang, Y. Kim, D. Sontag, \textit{Large Language Models are Few-Shot Clinical Information Extractors}, EMNLP, 2022.
+    \bibitem{dagdelen2024} J. Dagdelen et al., \textit{Structured Information Extraction from Scientific Text with Large Language Models}, Nature Communications, 15, 1418, 2024.
+    \bibitem{xu2024survey} D. Xu et al., \textit{Large Language Models for Generative Information Extraction: A Survey}, Frontiers of Computer Science, 2024.
     \bibitem{vrdu} VRDU: A benchmark for Visually-rich Document Understanding, \href{https://arxiv.org/abs/2211.15421}{url}
     \bibitem{extract-bench} ExtractBench: A benchmark and evaluation Methodology for complex StructuredExtraction, \href{https://arxiv.org/abs/2602.12247}{url}
     \bibitem{token-set-ratio} RapidFuzz, \texttt{token\_set\_ratio}, \href{https://github.com/rapidfuzz/RapidFuzz/blob/7e220c82a8fa0c55cd1ce3d3d0716f4c82c5e9b0/src/rapidfuzz/fuzz_py.py#L395-L506}{url}
