@@ -49,28 +49,62 @@ The ConStruct-UA benchmark mainly evaluates the following capabilities of LLMs:
 
 \section{Related work}
 
-Ukrainian benchmarks for LLMs are few, and none of them evaluates structured extraction from documents. We review the three works closest to ConStruct-UA.
+Schema-driven extraction of structured records from documents is an established
+evaluation task for English, but Ukrainian benchmarks for LLMs are few, and none of
+them evaluates this task. We first review the structured extraction benchmarks our
+methodology builds on, and then the four Ukrainian works closest to ConStruct-UA.
+
+\paragraph{Structured extraction benchmarks.}
+VRDU \cite{vrdu} contains two datasets of business documents with rich schemas,
+including nested entities, and complex layouts such as tables and multi-column
+templates.
+ExtractBench \cite{extract-bench} pairs 35 PDF documents with JSON Schemas, yielding
+12,867 evaluable fields, and treats the schema as an executable specification in
+which each field declares its own scoring metric; we adopt this idea in our
+evaluation. Both benchmarks cover English documents only.
+
+\paragraph{UNLP 2026 Shared Task.}
+The UNLP 2026 Shared Task on Multi-Domain Document Understanding \cite{unlp2026}
+is the closest Ukrainian benchmark in terms of input. It contains 281 Ukrainian PDF
+documents from three domains (sports competition rules, medical product instructions
+and military regulations) with 2,969 multiple-choice questions. Systems must choose
+the correct answer and localize it by predicting the document and page.
+The task requires finding information in long multi-page documents, but each answer
+is a single option rather than a structured record.
 
 \paragraph{ZNO-Vision.}
-ZNO-Vision \cite{znovision} is a multimodal benchmark built from the ZNO (Ukrainian university entrance exam).
-It contains multiple-choice questions in 13 categories; in 54\% of them the question is given only as an image, so the model has to read Ukrainian text from the image.
-The best model, Claude 3.7 Sonnet, reaches 0.72 accuracy on the test set, and only a few models perform above the baseline.
-ZNO-Vision tests knowledge and reading on single images, and each answer is a single letter.
+ZNO-Vision \cite{znovision} is a multimodal benchmark of 4,306 multiple-choice
+questions from the ZNO (the Ukrainian university entrance exam), covering 12 academic
+disciplines. In about 54\% of the questions, the question is given only as an image,
+so the model has to read Ukrainian text from the image.
+The best model, Claude 3.7 Sonnet, reaches 0.72 accuracy on the test set.
+ZNO-Vision tests knowledge and reading on single images, and each answer is a single
+letter.
 
 \paragraph{UA-Legal-Bench.}
 UA-Legal-Bench \cite{ualegal} is the closest work in the legal domain.
-It is built from 2,000 decisions of the Unified State Register of Court Decisions and defines five tasks: case-type classification, judgment-form classification, case-outcome prediction, cited-norm extraction and cause-category prediction.
-Case-type classification is close to saturation (above 97\% accuracy), while outcome prediction (at most 43.8 macro-F1) and norm extraction (at most 0.39 F1) remain hard.
+It is built from 2,000 decisions of the Unified State Register of Court Decisions and
+defines five tasks: case-type classification, judgment-form classification,
+case-outcome prediction, cited-norm extraction and cause-category prediction.
+Case-type classification is close to saturation (above 97\% accuracy), while outcome
+prediction (at most 43.8 macro-F1) and norm extraction (at most 0.39 F1) remain hard.
 The inputs are clean text, and the outputs are class labels or sets of citations.
 
 \paragraph{RUKOPYS.}
 RUKOPYS \cite{rukopys} is an open dataset for Ukrainian handwritten text recognition.
-It contains about 1.3k manually annotated training images, 8.9k automatically annotated (silver) images and 382 test images, with region-level bounding boxes, region types (handwritten, printed) and transcriptions.
+It contains about 1.3k manually annotated training images, 8.2k automatically
+annotated (silver) images and 386 test images, with region-level bounding boxes,
+region types (e.g.\ handwritten, printed, table, formula) and transcriptions.
 RUKOPYS evaluates transcription, not the extraction of structured information.
 
 \paragraph{Our work.}
-ConStruct-UA combines difficulties that these works test separately: printed and handwritten Ukrainian in scanned pages (ZNO-Vision, RUKOPYS) and domain-specific legal language (UA-Legal-Bench).
-It also adds requirements that none of them has: long inputs made of several documents, reasoning about how amendments change a contract, and output that must follow a nested JSON schema.
+ConStruct-UA combines difficulties that these works test separately: reading
+Ukrainian from images (ZNO-Vision), handwriting (RUKOPYS), long multi-page documents
+(UNLP 2026) and domain-specific legal language (UA-Legal-Bench).
+It brings schema-driven extraction, as in VRDU and ExtractBench, to Ukrainian, and
+adds requirements that none of the Ukrainian works has: inputs made of several
+documents, reasoning about how amendments change a contract, and output that must
+follow a nested JSON schema.
 
 \section{Data}
 
@@ -352,10 +386,11 @@ while macro-F1 computes F1 per contract and averages the results.
     \bibitem{prozoro} Prozorro, \href{https://prozorro.gov.ua/uk}{url}
     \bibitem{vrdu} VRDU: A Benchmark for Visually-rich Document Understanding, \href{https://arxiv.org/abs/2211.15421}{url}
     \bibitem{extract-bench} ExtractBench: A Benchmark and Evaluation Methodology for Complex Structured Extraction,\href{https://arxiv.org/abs/2602.12247}{url}
-    \bibitem{token-set-ratio} RapidFuzz, \texttt{token\_set\_ratio}, \href{https://github.com/rapidfuzz/RapidFuzz/blob/7e220c82a8fa0c55cd1ce3d3d0716f4c82c5e9b0/src/rapidfuzz/fuzz_py.py#L395-L506}{url}
+    \bibitem{unlp2026} V. Sydorskyi, N. Romanyshyn, R. Kyslyi, O. Nahorna, \textit{The UNLP 2026 Shared Task on Multi-Domain Document Understanding}, Proceedings of UNLP 2026, pp.~249--259, 2026. \url{https://aclanthology.org/2026.unlp-1.22/}
     \bibitem{ualegal} V. Ovcharov, \textit{UA-Legal-Bench: A Benchmark for Evaluating Large Language Models on Ukrainian Legal Reasoning}, arXiv:2605.29170, 2026. \href{https://arxiv.org/abs/2605.29170}{url}
     \bibitem{znovision} Y. Paniv, A. Kiulian, D. Chaplynskyi, M. Khandoga, A. Polishko, T. Bas, G. Gabrielli, \textit{Benchmarking Multimodal Models for Ukrainian Language Understanding Across Academic and Cultural Domains}, Proc. UNLP 2025, pp. 14--26, ACL, 2025. \href{https://aclanthology.org/2025.unlp-1.2}{url}
     \bibitem{rukopys} D. Voitekh, V. Zmiivskyi, O. Molchanovskyi, R. Kyslyi, M. Romanyshyn, \textit{RUKOPYS: Ukrainian Handwritten Text Recognition Dataset}, Ukrainian Catholic University, 2026. \href{https://huggingface.co/datasets/UkrainianCatholicUniversity/rukopys}{url}
+    \bibitem{token-set-ratio} RapidFuzz, \texttt{token\_set\_ratio}, \href{https://github.com/rapidfuzz/RapidFuzz/blob/7e220c82a8fa0c55cd1ce3d3d0716f4c82c5e9b0/src/rapidfuzz/fuzz_py.py#L395-L506}{url}
 \end{thebibliography}
 
 \appendix
