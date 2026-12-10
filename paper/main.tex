@@ -10,7 +10,7 @@
 
 \graphicspath{{imgs/}}
 
-\title{ConStruct-UA: Structured Extraction from Ukrainian Porcurument Contracts}
+\title{ConStruct-UA: Structured Extraction from Ukrainian Procurement Contracts}
 \author{
     Oleksii Horchynskyi \\ horch-labs \\ oleksahorch@gmail.com
     \and 
@@ -28,38 +28,38 @@ Abstract goes here
 \section{Introduction}
 
 LLMs are commonly used to extract and structure information from various data sources. 
-One of the most widely applied approach is a structured extraction of an information into JSON following a predefined JSON schema \cite{conor2024}. 
-LLM capabilities for an information extraction (IE) are widely studied and benchmarked \cite{agrawal2022}, \cite{dagdelen2024} \cite{xu2024survey}, 
-however most of the research in IE is highly English-centric that implies that information being extracted is biased to English speaking regions.
+One of the most widely applied approaches is structured extraction of information into JSON following a predefined JSON schema \cite{conor2024}.
+LLM capabilities for information extraction (IE) are widely studied and benchmarked \cite{agrawal2022, dagdelen2024, xu2024survey};
+however, most IE research is highly English-centric, which means that the information being extracted is biased towards English-speaking regions.
 
-To the extent of our knowledge there was no Ukrainian language structured extraction benchmark released before. 
-In this work we present \textbf{ConStruct-UA}, a \textbf{struct}ured extraction benchmark from ukrainian procurument \textbf{con}tracts, that allows to evaluate performance of frontier large language models
-on real Ukrainian government procurument contracts that are publicly available as a part of Ukrainian government efforts in fight with corruption \cite{prozoro}. 
+To the best of our knowledge, no Ukrainian-language structured extraction benchmark has been released before.
+In this work we present \textbf{ConStruct-UA}, a \textbf{struct}ured extraction benchmark built from Ukrainian procurement \textbf{con}tracts, which allows evaluating the performance of frontier large language models
+on real Ukrainian government procurement contracts that are publicly available as part of the Ukrainian government's efforts to fight corruption \cite{prozoro}.
 
-The ConStruct-UA benchmark mainly evaluates the following capabilites of LLMs: 
+The ConStruct-UA benchmark mainly evaluates the following capabilities of LLMs:
 
 \begin{enumerate}
     \item Correct recognition of Ukrainian words and characters;
-    \item Recognition of \emph{handwritten} Ukrainian, which can be often found in the documents;
-    \item Understanding of Ukrainian papeworks, items specifications, documents structure and format;
-    \item Managing of a singificant context in a form of unrelated or verbose documents attached to a procuruemnt contract;
-    \item Understanding the effects of changes to initial contract from additional agreements that are defined along with the main contract and change its terms; 
-    \item Extraction of relevant and unambigous information according to the specified JSON schema.   
+    \item Recognition of \emph{handwritten} Ukrainian, which is often found in the documents;
+    \item Understanding of Ukrainian paperwork, item specifications, and document structure and format;
+    \item Handling a significant amount of context in the form of unrelated or verbose documents attached to a procurement contract;
+    \item Understanding how additional agreements, defined along with the main contract, change its initial terms;
+    \item Extraction of relevant and unambiguous information according to the specified JSON schema.
 \end{enumerate}
 
 \section{Related work}
 
 \section{Data}
 
-The full corpora of the procurument contracts from \cite{prozoro} as of November 2026 contains more than 29 millions of signed unique contracts from 2016-2026 years period 
-and resembles a sginificant part of operation of the Ukrainian government.
-The procurument conracts come from different domains from medical to construction and repair works, and different regions of Ukraine. 
+As of November 2026, the full corpus of procurement contracts from \cite{prozoro} contains more than 29 million unique signed contracts from the 2016--2026 period
+and represents a significant part of the Ukrainian government's operations.
+The procurement contracts come from different domains, from medical supplies to construction and repair works, and from different regions of Ukraine.
 
 \subsection {Schema}
 
-At \cite{prozoro} each procurument contract in a system can be queried through the API returning verbose JSON that contains information that was both filled 
-by procurument contract parties and information filled by system, that is automatically generated, in any case full JSON contains information that is not avilable in the contract itself. 
-Therefore each contract was stripped down to a simplified schema version that resembles only information that is available in the contract. The simplified schema can be found in the Appendix \ref{app:schema}.  
+On \cite{prozoro}, each procurement contract in the system can be queried through the API, which returns a verbose JSON containing both information filled in
+by the contract parties and information automatically generated by the system. In either case, the full JSON contains information that is not available in the contract itself.
+Therefore, each contract was stripped down to a simplified schema that reflects only the information available in the contract. The simplified schema can be found in Appendix \ref{app:schema}.
 
 The schema defines 45 distinct leaf fields: 18 contract-level fields (contract number,
 subject, signing date, validity period, contract value, and the buyer's name, identifier
@@ -76,51 +76,51 @@ and missing predictions of present gold fields count as false negatives.
 
 \subsection{Collection}
 
-We start the data collection by randomly sampling 100 contracts from each year in a 2016-2026 period via API, resulting in 1100 sampled contracts total. 
-The 1100 sampled contracts subset is further downsampled by selecting documents with the highest cumulutive heuristics score. The heuristics are defined in the table \ref{table:heuristics}.
+We start data collection by randomly sampling 100 contracts per year from the 2016--2026 period via the API, resulting in 1100 sampled contracts in total.
+This subset is then downsampled by selecting the documents with the highest cumulative heuristic score. The heuristics are defined in Table \ref{table:heuristics}.
 
 \begin{table}[h!]
 \centering
 \begin{tabular}{c p{0.6\linewidth}}
   Name & Description \\
   \hline
-  \texttt{suppliers} & Returns the amount of suppliers \\
-  \texttt{items} & Returns the amount of items that were supplied \\
-  \texttt{files} & Returns the amount of files that were attached with the procuruemnt contract \\
-  \texttt{non\_pdf} & Returns the amount of files that are not pdfs nor images \\
-  \texttt{images} & Retursn tha amount of images attached with the procuruement contract 
+  \texttt{suppliers} & Returns the number of suppliers \\
+  \texttt{items} & Returns the number of supplied items \\
+  \texttt{files} & Returns the number of files attached to the procurement contract \\
+  \texttt{non\_pdf} & Returns the number of files that are neither PDFs nor images \\
+  \texttt{images} & Returns the number of images attached to the procurement contract
 \end{tabular}
 \caption{Selection heuristics}
 \label{table:heuristics}
 \end{table}
 
-We then select $top_k=64$ documents with the highest cumulutive heuristics score, and start their manual review and annotation. 
+We then select the $top_k=64$ documents with the highest cumulative heuristic score and start their manual review and annotation.
 
-The deseigned heuristics resemble our assumptions on features that might signify about contracts complexity. 
-The heuristics can be divided into two groups: the output complexity (the amount of \texttt{items} or \texttt{suppliers} to fullfill) and 
-context copmlexity (the amount of \texttt{files} or their features e.g. \texttt{non\_pdf} files or \texttt{images}).
+The designed heuristics reflect our assumptions about which features might signal contract complexity.
+The heuristics can be divided into two groups: output complexity (the number of \texttt{items} or \texttt{suppliers} to fill in) and
+context complexity (the number of \texttt{files} or their features, e.g.\ \texttt{non\_pdf} files or \texttt{images}).
 
 \subsection{Review and curation}
 
-Despite of information from the contract being already fulfilled by contract parties, it was not possible 
-to use it directly in the benchmark as it is. The filled JSONs often did not corretly resemble the contract state, missing information 
-from additoinal agreements, merging contract items into one, or introducing information that was not available in the contrat documents. 
-Therefore, we manually reviewed and curated all of the 64 documents. 
+Although the contract information had already been filled in by the contract parties, it was not possible
+to use it directly in the benchmark as is. The filled-in JSONs often did not correctly reflect the contract state: they missed information
+from additional agreements, merged contract items into one, or introduced information that was not available in the contract documents.
+Therefore, we manually reviewed and curated all 64 documents.
 
-The curation was completed by 2 people and to review and curate 64 documents it took us slightly less than 40 hours (34 hours and 22 minutes specifically). 
-The curation was done through the developed software that allowed to load procurument contracts and display the attached to contract documents in one window,
-which allowed to complete curation more effectively.
+The curation was done by 2 people, and it took us just over 34 hours (34 hours and 22 minutes, to be precise) to review and curate 64 documents.
+The curation was done using software we developed that loads a procurement contract and displays all of its attached documents in one window,
+which made the curation more efficient.
 
-When curating the contract we took into account the whole context of the attached documents,
-the additional agreements that changed the main contract terms, and resembled all of the changes in the contract. 
+When curating a contract, we took into account the whole context of the attached documents,
+including the additional agreements that changed the main contract terms, and reflected all of these changes in the contract.
 
-Overall, our main curation principle was to curate the contract according to the zero-shot system prompt that is passed into the model during the evaluation (Appendix \ref{app:prompt}). 
+Overall, our main curation principle was to curate each contract according to the zero-shot system prompt that is passed to the model during evaluation (Appendix \ref{app:prompt}).
 
 \subsection {Data statistics}
 
-The benchmark consists of 63 contracts, and one contract was dropped due to being too big to throughly review. 
+The benchmark consists of 63 contracts; one contract was dropped because it was too large to review thoroughly.
 
-We classified the left procurument contracts according to their contents into 12 classes (Figure \ref{fig:domains}).
+We classified the remaining procurement contracts by their contents into 12 classes (Figure \ref{fig:domains}).
 
 \begin{figure}[t]
 \centering
@@ -129,7 +129,7 @@ We classified the left procurument contracts according to their contents into 12
 \label{fig:domains}
 \end{figure}
 
-The general benchmark statistis is provided in Table \ref{table:data-stats}. 
+General benchmark statistics are provided in Table \ref{table:data-stats}. 
 
 \begin{table}[h!]
 \centering
@@ -145,10 +145,10 @@ The general benchmark statistis is provided in Table \ref{table:data-stats}.
 \label{table:data-stats}
 \end{table}
 
-Percentile benchmark statistics is provided in Table \ref{table:percentile-data-stats}. 
-Output tokens were measured by encoding the golden contract JSONs with o200k\_base encoding. 
-The pages count means the amount of individual images per contract, that are obtained by parsing and rendered from the documents or images into JPEG, 
-or simply amount of images that are passed per contract. 
+Percentile benchmark statistics are provided in Table \ref{table:percentile-data-stats}.
+Output tokens were measured by encoding the gold contract JSONs with the o200k\_base encoding.
+The page count is the number of individual images per contract, obtained by parsing the documents and rendering them into JPEG,
+or simply the number of images passed per contract.
 
 \begin{table}[h!]
 \centering
@@ -169,43 +169,43 @@ Output tokens     & 360  & 610  & 1,133 & 3,335 & 4,922 & 6,716 & 14,037 & 2,386
 
 \section{Methodology}
 
-Our evaluation methodology is mostly based on the approaches presented in \cite{vrdu} and \cite{extract-bench}. 
-Specifically, from \cite{vrdu} we take the benchmark scoring approach, which reports micro and macro F1 scores, 
-while from \cite{extract-bench} we take the schehma-driven evaluation approach, where each individual schema field 
-defines an evaluation metric to be used, e.g. exact string match, fuzzy string match, etc.
+Our evaluation methodology is largely based on the approaches presented in \cite{vrdu} and \cite{extract-bench}.
+Specifically, from \cite{vrdu} we take the benchmark scoring approach, which reports micro and macro F1 scores,
+while from \cite{extract-bench} we take the schema-driven evaluation approach, where each individual schema field
+defines the evaluation metric to be used, e.g.\ exact string match, fuzzy string match, etc.
 
-Due to the nature of the procurument contracts used in the benchmark we also introduce into golden schemas a field called \texttt{\_alternatives}.
-The \texttt{\_alternatives} field holds possible alternative values at the object level where it is defined. For instance, under UN/CEFACT specification 
-that is used for unit codes specification a code for piece is expressed as H87, however we observed that some of the models often expresseed this code as 
-PCE (a deprecated version of H87), EA (each), and C62 (one, a generic unit count). The predicted code variations mean pretty much the same thing,
-scoring them as incorrect is invalid, therefore when an item in some contract has an H87 unit specification code, the possible varitations are defined in the 
-\texttt{\_alternatives} field. 
+Due to the nature of the procurement contracts used in the benchmark, we also introduce a field called \texttt{\_alternatives} into the gold schemas.
+The \texttt{\_alternatives} field holds possible alternative values at the object level where it is defined. For instance, under the UN/CEFACT specification
+used for unit codes, the code for a piece is H87; however, we observed that some models often expressed this code as
+PCE (a deprecated version of H87), EA (each), or C62 (one, a generic unit count). These code variations mean essentially the same thing,
+and scoring them as incorrect would be unfair. Therefore, when an item in a contract has the H87 unit code, the possible variations are defined in the
+\texttt{\_alternatives} field.
 
-The \texttt{\_alternatives} field is applied to all sorts of golden fields that might have multiple correct values. Use cases other than the value unit codes include: 
-an alternative supplier when contract mentions several supplier instances, or an alternative identification scheme (EDRPOU/IPN) for individual enterprenours suppliers. 
+The \texttt{\_alternatives} field is applied to all kinds of gold fields that might have multiple correct values. Use cases other than unit codes include
+an alternative supplier when a contract mentions several supplier entities, or an alternative identification scheme (EDRPOU/IPN) for suppliers who are individual entrepreneurs.
 
-During evaluation all context files are normalized into individual images of JPEG format and passed into a model. Documents (e.g. pdfs, docs) are parsed into individual pages 
-and rendered as a JPEG images, while images of other formats are converted to JPEG. Thus any multimodal language model can be evaluated with the benchmark. 
+During evaluation, all context files are normalized into individual JPEG images and passed to the model. Documents (e.g.\ PDFs, DOCs) are parsed into individual pages
+and rendered as JPEG images, while images in other formats are converted to JPEG. Thus, any multimodal language model can be evaluated on the benchmark.
 
 \subsection{Evaluation metrics}
 
-The evaluation metrics defined in the benchmark are provided in the table \ref{table:metrics}.
+The evaluation metrics defined in the benchmark are provided in Table \ref{table:metrics}.
 
 \begin{table}[h!]
 \centering
 \begin{tabular}{c p{0.6\linewidth}}
   Metric & Use case \\
   \hline
-  \texttt{exact} & Homogenous fields with only one possible value, e.g. identifiers, postal codes, amounts, statuses, dates, etc. \\
-  \texttt{fuzzy} & Heterogeneous fields where correct possible values might differ, e.g. supplier legal entity name, address, etc. \\ 
-  \texttt{align} & Fields that support multiple items, e.g. suppliers or items. 
+  \texttt{exact} & Homogeneous fields with only one possible value, e.g. identifiers, postal codes, amounts, statuses, dates, etc. \\
+  \texttt{fuzzy} & Heterogeneous fields where correct values might differ, e.g. supplier legal entity name, address, etc. \\
+  \texttt{align} & Array fields, e.g. suppliers or items.
 \end{tabular}
 \caption{Evaluation metrics defined in the benchmark}
 \label{table:metrics}
 \end{table}
 
-All of the metrics defined (except for an array match) share a common interface: returns 1 if a match happens and 0 otherwise. The \texttt{fuzzy} metric
-returns 1 only if the similarity score is $\geq 0.7$. As the simliary function \texttt{token\_set\_ratio} from \cite{token-set-ratio} is used, which can be 
+All of the defined metrics (except for the array match) share a common interface: they return 1 if a match occurs and 0 otherwise. The \texttt{fuzzy} metric
+returns 1 only if the similarity score is $\geq 0.7$. As the similarity function, we use \texttt{token\_set\_ratio} from \cite{token-set-ratio}, which can be
 expressed in a more intuitive form as Algorithm \ref{alg:token-set-ratio}.
 
 \begin{algorithm}[ht]
@@ -234,15 +234,15 @@ where $d$ is the Indel distance: the Levenshtein distance with insertions and de
 The metric ignores word order and duplicate tokens. It returns the maximum score when one token set contains the other. 
 Otherwise it scores the strings built from the shared and unique tokens, so only the tokens that differ lower the score.
 
-We belive that usage of \texttt{token\_set\_ratio} as a simliarity function with threshold of $\geq 0.7$ is fair. 
-It allows model to get the maximum similariy score in cases where the predicted text includes some information that was not stored in the golden, e.g. 
-prediction includes additionaly to an item description also its technical specifications described in the contract. 
-Since both strings overlap, the model gets maximum similarity score in this case. 
+We believe that using \texttt{token\_set\_ratio} as the similarity function with a threshold of $\geq 0.7$ is fair.
+It allows the model to get the maximum similarity score in cases where the prediction includes information that is not stored in the gold value, e.g.\
+when the prediction includes, in addition to the item description, its technical specifications described in the contract.
+Since the gold tokens are fully contained in the prediction, the model gets the maximum similarity score in this case.
 
-The fuzzy array match metric aligns predicted array elements with gold array elements greedily (Algorithm \ref{alg:align}), using \texttt{token\_set\_ratio} on 
-the most descriptive field of each array object, e.g. \texttt(name) for the suppliers array and \texttt(description) for the items array. 
-Predicted elements left without a gold counterpart are counted as false positives. 
-Thus, the golden elements without a predicted counterpart are counted as false negatives. 
+The fuzzy array match metric greedily aligns predicted array elements with gold array elements (Algorithm \ref{alg:align}), using \texttt{token\_set\_ratio} on
+the most descriptive field of each array object, e.g.\ \texttt{name} for the suppliers array and \texttt{description} for the items array.
+Predicted elements left without a gold counterpart are counted as false positives,
+and gold elements without a predicted counterpart are counted as false negatives.
 
 \begin{algorithm}[ht]
 
@@ -271,23 +271,23 @@ Thus, the golden elements without a predicted counterpart are counted as false n
 
 \subsection{Normalization}
 
-Before evaluatoin starts both golden and predicted jsons are normalized. The normlization consists of several components: 
+Before evaluation starts, both gold and predicted JSONs are normalized. Normalization consists of several components:
 
 \begin{itemize}
-    \item Fields normalization - any fields that are not defined in the schema or fields with values that do not match their data type are dropped; 
-    \item Dates normalization - for the dates only calendar string date is kept and time along with timezone are dropped;  
-    \item String normalization - the string is lowercased and a set of regexp substitutions is applied;
-    \item Contract number - the \texttt{contractNumber} is the only string field that is joined into one string, by dropping spaces.  
+    \item Field normalization - any fields that are not defined in the schema, or whose values do not match their data type, are dropped;
+    \item Date normalization - only the calendar date is kept, while the time and timezone are dropped;
+    \item String normalization - strings are lowercased and a set of regexp substitutions is applied;
+    \item Contract number - \texttt{contractNumber} is the only string field whose spaces are removed, joining it into one string.
 \end{itemize}
 
-The string normalization regular expressions define expressions for apostrophes, punctuation, letter normalization, 
-along with a large set of common Ukrainian legal language abbreviations that were found in the benchmark procurement contracts. 
+The string normalization regular expressions cover apostrophes, punctuation and letter normalization,
+along with a large set of common Ukrainian legal abbreviations found in the benchmark procurement contracts.
 
-The character normalization consists of replacing Latin letters that look identical or close to Cyrillic letters (e.g. Latin "Y" and Ukrainian "У") to their Cyrillic counterparts. 
+Character normalization consists of replacing Latin letters that look identical or similar to Cyrillic letters (e.g.\ Latin ``Y'' and Ukrainian ``У'') with their Cyrillic counterparts.
 
-When a word has a set of potential abbreviations all of them are defined and substituted to a common abbreviation unit. 
-For example a Ukrainian word "проспект" (avenue) is commonly expressed using following abbreviations: "просп", "пр.-т", "пр", 
-therefore a regular expression for this abbreviation might be represented as: "проспект|просп|пр\textbackslash.?-т|пр => просп.".  
+When a word has a set of potential abbreviations, all of them are defined and substituted with a common abbreviation.
+For example, the Ukrainian word ``проспект'' (avenue) is commonly abbreviated as ``просп'', ``пр.-т'' or ``пр'',
+so the regular expression for this abbreviation might look like: ``проспект|просп|пр\textbackslash.?-т|пр => просп.''.
 
 \subsection{Scoring}
 
@@ -326,9 +326,9 @@ while macro-F1 computes F1 per contract and averages the results.
     \bibitem{agrawal2022} M. Agrawal, S. Hegselmann, H. Lang, Y. Kim, D. Sontag, \textit{Large Language Models are Few-Shot Clinical Information Extractors}, EMNLP, 2022.
     \bibitem{dagdelen2024} J. Dagdelen et al., \textit{Structured Information Extraction from Scientific Text with Large Language Models}, Nature Communications, 15, 1418, 2024.
     \bibitem{xu2024survey} D. Xu et al., \textit{Large Language Models for Generative Information Extraction: A Survey}, Frontiers of Computer Science, 2024.
-    \bibitem{prozoro} Prozoro, \href{https://prozorro.gov.ua/uk}{url}
-    \bibitem{vrdu} VRDU: A benchmark for Visually-rich Document Understanding, \href{https://arxiv.org/abs/2211.15421}{url}
-    \bibitem{extract-bench} ExtractBench: A benchmark and evaluation Methodology for complex StructuredExtraction, \href{https://arxiv.org/abs/2602.12247}{url}
+    \bibitem{prozoro} Prozorro, \href{https://prozorro.gov.ua/uk}{url}
+    \bibitem{vrdu} VRDU: A Benchmark for Visually-rich Document Understanding, \href{https://arxiv.org/abs/2211.15421}{url}
+    \bibitem{extract-bench} ExtractBench: A Benchmark and Evaluation Methodology for Complex Structured Extraction,\href{https://arxiv.org/abs/2602.12247}{url}
     \bibitem{token-set-ratio} RapidFuzz, \texttt{token\_set\_ratio}, \href{https://github.com/rapidfuzz/RapidFuzz/blob/7e220c82a8fa0c55cd1ce3d3d0716f4c82c5e9b0/src/rapidfuzz/fuzz_py.py#L395-L506}{url}
 \end{thebibliography}
 
