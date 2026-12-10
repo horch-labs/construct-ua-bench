@@ -117,3 +117,38 @@ def doc_to_images(path, max_pages=None) -> list:
     else:
         raise ValueError(f"unsupported document format: {path.name}")
     return images if max_pages is None else images[:max_pages]
+
+
+def doc_page_count(path) -> int:
+    """Number of page images doc_to_images would return, without rendering them.
+
+    Same dispatch as doc_to_images: 0 for signatures, office files go through LibreOffice,
+    archive members are counted recursively (unsupported members skipped), anything else raises ValueError.
+    """
+    path = Path(path)
+    kind = file_kind(path)
+    if kind == "signature":
+        return 0
+    if kind == "pdf":
+        with pymupdf.open(path, filetype="pdf") as doc:
+            return doc.page_count
+    if kind == "image":
+        with pymupdf.open(path) as doc:
+            return doc.page_count
+    if kind == "office":
+        with tempfile.TemporaryDirectory() as tmp:
+            with pymupdf.open(_office_to_pdf(path, Path(tmp))) as doc:
+                return doc.page_count
+    if kind == "archive":
+        if not shutil.which("7z"):
+            raise RuntimeError("7z is required to unpack archives")
+        count = 0
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(["7z", "x", "-y", f"-o{tmp}", str(path)], check=True, capture_output=True)
+            for member in sorted(p for p in Path(tmp).rglob("*") if p.is_file()):
+                try:
+                    count += doc_page_count(member)
+                except ValueError:
+                    pass
+        return count
+    raise ValueError(f"unsupported document format: {path.name}")
