@@ -42,15 +42,14 @@ while from \cite{extract-bench} we take the schehma-driven evaluation approach, 
 defines an evaluation metric to be used, e.g. exact string match, fuzzy string match, etc.
 
 Due to the nature of the procurument contracts used in the benchmark we also introduce into golden schemas a field called \texttt{\_alternatives}.
-The \texttt{\_alternatives} field holds possible alternative values at the object level, where it is defined. For instance, under UN/CEFACT specification 
+The \texttt{\_alternatives} field holds possible alternative values at the object level where it is defined. For instance, under UN/CEFACT specification 
 that is used for unit codes specification a code for piece is expressed as H87, however we observed that some of the models often expresseed this code as 
-PCE (a deprecated version of H87), EA (each), and C62 (one, a generic unit count). The predicted code variatons mean pretty much the same thing,
-scoring them as incorrect is not right, therefore when golden item in some contract has an H87 unit code, the possible varitations are defined in the 
+PCE (a deprecated version of H87), EA (each), and C62 (one, a generic unit count). The predicted code variations mean pretty much the same thing,
+scoring them as incorrect is invalid, therefore when an item in some contract has an H87 unit specification code, the possible varitations are defined in the 
 \texttt{\_alternatives} field. 
 
-The \texttt{\_alternatives} field is applied to all sorts of golden fields that might have multiple correct values. Use case examples other than value unit codes, 
-include: an alternative supplier when contract mentions several supplier instances, or an alternative identification scheme (EDRPOU/IPN) for individual enterprenours suppliers. 
-
+The \texttt{\_alternatives} field is applied to all sorts of golden fields that might have multiple correct values. Use cases other than the value unit codes include: 
+an alternative supplier when contract mentions several supplier instances, or an alternative identification scheme (EDRPOU/IPN) for individual enterprenours suppliers. 
 
 \subsection{Evaluation metrics}
 
@@ -99,13 +98,13 @@ where $d$ is the Indel distance: the Levenshtein distance with insertions and de
 The metric ignores word order and duplicate tokens. It returns the maximum score when one token set contains the other. 
 Otherwise it scores the strings built from the shared and unique tokens, so only the tokens that differ lower the score.
 
-We belive that usage of \texttt{token\_set\_ratio} as a simliarity function with threshold of $\geq 0.7$ is quite generous and fair. 
+We belive that usage of \texttt{token\_set\_ratio} as a simliarity function with threshold of $\geq 0.7$ is fair. 
 It allows model to get the maximum similariy score in cases where the predicted text includes some information that was not stored in the golden, e.g. 
-model includes additionaly to item description also its technical specifications described in the contract. Since both strings overlap, the model gets maximum 
-similarity score in this case. 
+prediction includes additionaly to an item description also its technical specifications described in the contract. 
+Since both strings overlap, the model gets maximum similarity score in this case. 
 
 The fuzzy array match metric aligns predicted array elements with gold array elements greedily (Algorithm \ref{alg:align}), using \texttt{token\_set\_ratio} on 
-the most descriptive field of each array object, e.g. name for the suppliers array and description for the items array. 
+the most descriptive field of each array object, e.g. \texttt(name) for the suppliers array and \texttt(description) for the items array. 
 Predicted elements left without a gold counterpart are counted as false positives. 
 Thus, the golden elements without a predicted counterpart are counted as false negatives. 
 
@@ -148,11 +147,11 @@ Before evaluatoin starts both golden and predicted jsons are normalized. The nor
 The string normalization regular expressions define expressions for apostrophes, punctuation, letter normalization, 
 along with a large set of common Ukrainian legal language abbreviations that were found in the benchmark procurement contracts. 
 
-The character normalization consists of replacing Latin letters that look identical or close to Cyrillic letters e.g. Latin "Y" and Ukrainian "У" to their Cyrillic counterparts. 
+The character normalization consists of replacing Latin letters that look identical or close to Cyrillic letters (e.g. Latin "Y" and Ukrainian "У") to their Cyrillic counterparts. 
 
 When a word has a set of potential abbreviations all of them are defined and substituted to a common abbreviation unit. 
 For example a Ukrainian word "проспект" (avenue) is commonly expressed using following abbreviations: "просп", "пр.-т", "пр", 
-therefore a regular expression for this abbreviation might be represented as: "проспект|просп|пр\\.?-т|пр => просп.".  
+therefore a regular expression for this abbreviation might be represented as: "проспект|просп|пр\textbackslash.?-т|пр => просп.".  
 
 \subsection{Scoring}
 
