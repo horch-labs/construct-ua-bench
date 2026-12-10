@@ -1,6 +1,12 @@
 \documentclass[12pt, letterpaper]{article}
 
-\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{amsmath}
+\usepackage{algpseudocodex}
+\usepackage[T1,T2A]{fontenc}
+\usepackage[ukrainian,english]{babel}
+\usepackage[hidelinks]{hyperref}
+
 \graphicspath{{imgs/}}
 
 \title{ConStruct-UA: Structured Extraction from Ukrainian Porcurument Contracts}
@@ -14,13 +20,176 @@
 \begin{document}
 \maketitle
 
-As you can see in the figure \ref{fig:1}, the cat \emph{is beautiful}.
+\begin{abstract}
+Abstract goes here
+\end{abstract}
 
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=0.33\textwidth]{murchik.jpeg}
-    \caption{Murchik the cat}
-    \label{fig:1}
-\end{figure}
+\section{Introduction}
+
+\section{Related work}
+
+\section{Data}
+
+\subsection{Collection}
+
+\subsection{Annotation}
+
+\section{Methodology}
+
+Our evaluation methodology is mostly based on the approaches presented in \cite{vrdu} and \cite{extract-bench}. 
+Specifically, from \cite{vrdu} we take the benchmark scoring approach, which reports micro and macro F1 scores, 
+while from \cite{extract-bench} we take the schehma-driven evaluation approach, where each individual schema field 
+defines an evaluation metric to be used, e.g. exact string match, fuzzy string match, etc.
+
+Due to the nature of the procurument contracts used in the benchmark we also introduce into golden schemas a field called \texttt{\_alternatives}.
+The \texttt{\_alternatives} field holds possible alternative values at the object level, where it is defined. For instance, under UN/CEFACT specification 
+that is used for unit codes specification a code for piece is expressed as H87, however we observed that some of the models often expresseed this code as 
+PCE (a deprecated version of H87), EA (each), and C62 (one, a generic unit count). The predicted code variatons mean pretty much the same thing,
+scoring them as incorrect is not right, therefore when golden item in some contract has an H87 unit code, the possible varitations are defined in the 
+\texttt{\_alternatives} field. 
+
+The \texttt{\_alternatives} field is applied to all sorts of golden fields that might have multiple correct values. Use case examples other than value unit codes, 
+include: an alternative supplier when contract mentions several supplier instances, or an alternative identification scheme (EDRPOU/IPN) for individual enterprenours suppliers. 
+
+
+\subsection{Evaluation metrics}
+
+The evaluation metrics defined in the benchmark are provided in the table \ref{table:metrics}.
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{c p{0.6\linewidth}}
+  Metric & Use case \\
+  \hline
+  \texttt{exact} & Homogenous fields with only one possible value, e.g. identifiers, postal codes, amounts, statuses, dates, etc. \\
+  \texttt{fuzzy} & Heterogeneous fields where correct possible values might differ, e.g. supplier legal entity name, address, etc. \\ 
+  \texttt{align} & Fields that support multiple items, e.g. suppliers or items. 
+\end{tabular}
+\caption{Evaluation metrics defined in the benchmark}
+\label{table:metrics}
+\end{table}
+
+All of the metrics defined (except for an array match) share a common interface: returns 1 if a match happens and 0 otherwise. The \texttt{fuzzy} metric
+returns 1 only if the similarity score is $\geq 0.7$. As the simliary function \texttt{token\_set\_ratio} from \cite{token-set-ratio} is used, which can be 
+expressed in a more intuitive form as Algorithm \ref{alg:token-set-ratio}.
+
+\begin{algorithm}[ht]
+
+\begin{algorithmic}[1]  % 1 here turns on line numbering 
+\Require string $a$, string $b$
+\Ensure similarity score
+\Function{TokenSetRatio}{$a, b$}
+    \State $A \gets \textsc{Set}(\textsc{Tokenize}(a))$
+    \State $B \gets \textsc{Set}(\textsc{Tokenize}(b))$
+    \State $I \gets A \cap B$
+    \State $t_0 \gets \textsc{Join}(\textsc{Sort}(I))$
+    \State $t_1 \gets \textsc{Join}(t_0, \textsc{Sort}(A \setminus B))$
+    \State $t_2 \gets \textsc{Join}(t_0, \textsc{Sort}(B \setminus A))$
+    \State \Return $\max(\textsc{Sim}(t_0, t_1), \textsc{Sim}(t_0, t_2), \textsc{Sim}(t_1, t_2))$
+\EndFunction
+\end{algorithmic}
+
+\caption{\texttt{token\_set\_ratio}}
+\label{alg:token-set-ratio}
+
+\end{algorithm}
+
+Here $\textsc{Join}$ concatenates tokens with single spaces, and $\textsc{Sim}(x, y) = 1 - \frac{d(x, y)}{|x| + |y|}$, 
+where $d$ is the Indel distance: the Levenshtein distance with insertions and deletions costing 1 and substitutions costing 2. 
+The metric ignores word order and duplicate tokens. It returns the maximum score when one token set contains the other. 
+Otherwise it scores the strings built from the shared and unique tokens, so only the tokens that differ lower the score.
+
+We belive that usage of \texttt{token\_set\_ratio} as a simliarity function with threshold of $\geq 0.7$ is quite generous and fair. 
+It allows model to get the maximum similariy score in cases where the predicted text includes some information that was not stored in the golden, e.g. 
+model includes additionaly to item description also its technical specifications described in the contract. Since both strings overlap, the model gets maximum 
+similarity score in this case. 
+
+The fuzzy array match metric aligns predicted array elements with gold array elements greedily (Algorithm \ref{alg:align}), using \texttt{token\_set\_ratio} on 
+the most descriptive field of each array object, e.g. name for the suppliers array and description for the items array. 
+Predicted elements left without a gold counterpart are counted as false positives. 
+Thus, the golden elements without a predicted counterpart are counted as false negatives. 
+
+\begin{algorithm}[ht]
+
+\begin{algorithmic}[1]
+\Require $G$: gold array, $P$: predicted array, $k$: key field
+\Ensure matched pairs and unmatched predictions
+\Function{Align}{$G, P, k$}
+    \State $C \gets [\,(\mathrm{sim}(G_i[k], P_j[k]),\ i,\ j) \mid i \in 1..|G|,\ j \in 1..|P|\,]$
+    \State sort $C$ by similarity, descending
+    \State $M \gets \emptyset$; \quad $U \gets \emptyset$
+    \For{$(s, i, j) \in C$}
+        \If{$i \notin \mathrm{keys}(M)$ \textbf{and} $j \notin U$}
+            \State $M[i] \gets j$; \quad $U \gets U \cup \{j\}$
+        \EndIf
+    \EndFor
+    \State $\mathit{pairs} \gets [\,(G_i,\ P_{M[i]} \text{ if } i \in \mathrm{keys}(M) \text{ else } \emptyset) \mid i \in 1..|G|\,]$
+    \State $\mathit{unmatched} \gets [\,P_j \mid j \in 1..|P|,\ j \notin U\,]$
+    \State \Return $\mathit{pairs}, \mathit{unmatched}$
+\EndFunction
+\end{algorithmic}
+
+\caption{The fuzzy array match metric pseudocode}
+\label{alg:align}
+
+\end{algorithm}
+
+\subsection{Normalization}
+
+Before evaluatoin starts both golden and predicted jsons are normalized. The normlization consists of several components: 
+
+\begin{itemize}
+    \item Fields normalization - any fields that are not defined in the schema or fields with values that do not match their data type are dropped; 
+    \item Dates normalization - for the dates only calendar string date is kept and time along with timezone are dropped;  
+    \item String normalization - the string is lowercased and a set of regexp substitutions is applied;
+    \item Contract number - the \texttt{contractNumber} is the only string field that is joined into one string, by dropping spaces.  
+\end{itemize}
+
+The string normalization regular expressions define expressions for apostrophes, punctuation, letter normalization, 
+along with a large set of common Ukrainian legal language abbreviations that were found in the benchmark procurement contracts. 
+
+The character normalization consists of replacing Latin letters that look identical or close to Cyrillic letters e.g. Latin "Y" and Ukrainian "У" to their Cyrillic counterparts. 
+
+When a word has a set of potential abbreviations all of them are defined and substituted to a common abbreviation unit. 
+For example a Ukrainian word "проспект" (avenue) is commonly expressed using following abbreviations: "просп", "пр.-т", "пр", 
+therefore a regular expression for this abbreviation might be represented as: "проспект|просп|пр\\.?-т|пр => просп.".  
+
+\subsection{Scoring}
+
+The benchmark reports micro and macro F1 scores. Precision and recall are calculated as follows:
+
+\begin{align}
+\mathrm{Precision} &= \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP} + \mathrm{W}}, \label{eq:precision} \\
+\mathrm{Recall}    &= \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN} + \mathrm{W}}, \label{eq:recall}
+\end{align}
+
+where
+
+\begin{itemize}
+  \item $\mathrm{TP}$ (true positives) are fields that were predicted correctly;
+  \item $\mathrm{FP}$ (false positives) are fields that were predicted but are absent from the gold annotation;
+  \item $\mathrm{FN}$ (false negatives) are fields that exist in the gold annotation but were not predicted;
+  \item $\mathrm{W}$ (wrong) are fields that were predicted and exist in the gold annotation, but whose values do not match the gold values.
+\end{itemize}
+
+The F1 score is the harmonic mean of precision and recall:
+
+\begin{equation}
+F_1 = \frac{2 \cdot \mathrm{Precision} \cdot \mathrm{Recall}}{\mathrm{Precision} + \mathrm{Recall}}. \label{eq:f1}
+\end{equation}
+
+A wrong value therefore lowers both precision and recall. Micro-F1 pools the counts over all documents before computing precision, recall and F1, 
+while macro-F1 computes F1 per contract and averages the results.
+
+\section{Experiments and results}
+
+\section{Conclusions}
+
+% I'll ask claude later to format the bibliography properly hate that 
+\begin{thebibliography}{9}
+    \bibitem{vrdu} VRDU: A benchmark for Visually-rich Document Understanding, \href{https://arxiv.org/abs/2211.15421}{url}
+    \bibitem{extract-bench} ExtractBench: A benchmark and evaluation Methodology for complex StructuredExtraction, \href{https://arxiv.org/abs/2602.12247}{url}
+    \bibitem{token-set-ratio} RapidFuzz, \texttt{token\_set\_ratio}, \href{https://github.com/rapidfuzz/RapidFuzz/blob/7e220c82a8fa0c55cd1ce3d3d0716f4c82c5e9b0/src/rapidfuzz/fuzz_py.py#L395-L506}{url}
+\end{thebibliography}
 
 \end{document}
