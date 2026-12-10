@@ -3,6 +3,7 @@
 \usepackage{algorithm}
 \usepackage{amsmath}
 \usepackage{algpseudocodex}
+\usepackage{fvextra}
 \usepackage[T1,T2A]{fontenc}
 \usepackage[ukrainian,english]{babel}
 \usepackage[hidelinks]{hyperref}
@@ -39,7 +40,7 @@ The ConStruct-UA benchmark mainly evaluates the following capabilites of LLMs:
 
 \begin{enumerate}
     \item Correct recognition of Ukrainian words and characters;
-    \item Recognition of \emph{handwritten} Ukrainian, which can be often found in documents;
+    \item Recognition of \emph{handwritten} Ukrainian, which can be often found in the documents;
     \item Understanding of Ukrainian papeworks, items specifications, documents structure and format;
     \item Managing of a singificant context in a form of unrelated or verbose documents attached to a procuruemnt contract;
     \item Understanding the effects of changes to initial contract from additional agreements that are defined along with the main contract and change its terms; 
@@ -50,9 +51,121 @@ The ConStruct-UA benchmark mainly evaluates the following capabilites of LLMs:
 
 \section{Data}
 
+The full corpora of the procurument contracts from \cite{prozoro} as of November 2026 contains more than 29 millions of signed unique contracts from 2016-2026 years period 
+and resembles a sginificant part of operation of the Ukrainian government.
+The procurument conracts come from different domains from medical to construction and repair works, and different regions of Ukraine. 
+
+\subsection {Schema}
+
+At \cite{prozoro} each procurument contract in a system can be queried through the API returning verbose JSON that contains information that was both filled 
+by procurument contract parties and information filled by system, that is automatically generated, in any case full JSON contains information that is not avilable in the contract itself. 
+Therefore each contract was stripped down to a simplified schema version that resembles only information that is available in the contract. The simplified schema can be found in the Appendix \ref{app:schema}.  
+
+The schema defines 45 distinct leaf fields: 18 contract-level fields (contract number,
+subject, signing date, validity period, contract value, and the buyer's name, identifier
+and address), 9 fields per supplier, and 18 fields per specification item (description,
+quantity, unit, unit price, classification, delivery period and delivery address).
+Since \texttt{suppliers} and \texttt{items} are arrays, the number of leaf values per
+contract varies with the number of suppliers and items. The fields are nested up to
+four levels deep (e.g.\ \texttt{items[].unit.value.amount}).
+
+No field is marked as required: contracts frequently omit information such as postal
+codes or delivery dates, so a model is expected to leave a field empty rather than
+invent a value. Absent gold fields that are predicted therefore count as false positives,
+and missing predictions of present gold fields count as false negatives.
+
 \subsection{Collection}
 
-\subsection{Annotation}
+We start the data collection by randomly sampling 100 contracts from each year in a 2016-2026 period via API, resulting in 1100 sampled contracts total. 
+The 1100 sampled contracts subset is further downsampled by selecting documents with the highest cumulutive heuristics score. The heuristics are defined in the table \ref{table:heuristics}.
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{c p{0.6\linewidth}}
+  Name & Description \\
+  \hline
+  \texttt{suppliers} & Returns the amount of suppliers \\
+  \texttt{items} & Returns the amount of items that were supplied \\
+  \texttt{files} & Returns the amount of files that were attached with the procuruemnt contract \\
+  \texttt{non\_pdf} & Returns the amount of files that are not pdfs nor images \\
+  \texttt{images} & Retursn tha amount of images attached with the procuruement contract 
+\end{tabular}
+\caption{Selection heuristics}
+\label{table:heuristics}
+\end{table}
+
+We then select $top_k=64$ documents with the highest cumulutive heuristics score, and start their manual review and annotation. 
+
+The deseigned heuristics resemble our assumptions on features that might signify about contracts complexity. 
+The heuristics can be divided into two groups: the output complexity (the amount of \texttt{items} or \texttt{suppliers} to fullfill) and 
+context copmlexity (the amount of \texttt{files} or their features e.g. \texttt{non\_pdf} files or \texttt{images}).
+
+\subsection{Review and curation}
+
+Despite of information from the contract being already fulfilled by contract parties, it was not possible 
+to use it directly in the benchmark as it is. The filled JSONs often did not corretly resemble the contract state, missing information 
+from additoinal agreements, merging contract items into one, or introducing information that was not available in the contrat documents. 
+Therefore, we manually reviewed and curated all of the 64 documents. 
+
+The curation was completed by 2 people and to review and curate 64 documents it took us slightly less than 40 hours (34 hours and 22 minutes specifically). 
+The curation was done through the developed software that allowed to load procurument contracts and display the attached to contract documents in one window,
+which allowed to complete curation more effectively.
+
+When curating the contract we took into account the whole context of the attached documents,
+the additional agreements that changed the main contract terms, and resembled all of the changes in the contract. 
+
+Overall, our main curation principle was to curate the contract according to the zero-shot system prompt that is passed into the model during the evaluation (Appendix \ref{app:prompt}). 
+
+\subsection {Data statistics}
+
+The benchmark consists of 63 contracts, and one contract was dropped due to being too big to throughly review. 
+
+We classified the left procurument contracts according to their contents into 12 classes (Figure \ref{fig:domains}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{imgs/domains.png}
+\caption{Number of contracts per procurement domain in the benchmark.}
+\label{fig:domains}
+\end{figure}
+
+The general benchmark statistis is provided in Table \ref{table:data-stats}. 
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{c p{0.33\linewidth}}
+    Feature & Value \\
+    \hline
+    Contracts & 63 \\
+    Size & 973.7 MB \\ 
+    Document files & 493 \\ 
+    File formats & .pdf, .jpg, .docx, .rtf, .doc, .bmp, .tif, .zip, .7z, .png, .xlsx \\
+\end{tabular}
+\caption{General data statistics}
+\label{table:data-stats}
+\end{table}
+
+Percentile benchmark statistics is provided in Table \ref{table:percentile-data-stats}. 
+Output tokens were measured by encoding the golden contract JSONs with o200k\_base encoding. 
+The pages count means the amount of individual images per contract, that are obtained by parsing and rendered from the documents or images into JPEG, 
+or simply amount of images that are passed per contract. 
+
+\begin{table}[h!]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r r r r r r}
+Feature & P0 & P25 & P50 & P75 & P90 & P95 & P100 & Mean & Total \\
+\hline
+Items             & 0    & 1    & 5    & 18   & 30.6 & 40.1  & 78    & 12.3   & 778     \\
+Suppliers         & 1    & 1    & 1    & 1    & 1    & 1     & 1     & 1.0    & 63      \\
+Files             & 1    & 2    & 7    & 12.5 & 15   & 19    & 23    & 7.8    & 493     \\
+Pages             & 1    & 8.5  & 16   & 33   & 73.6 & 96.1  & 113   & 27.2   & 1,715   \\
+Output tokens     & 360  & 610  & 1,133 & 3,335 & 4,922 & 6,716 & 14,037 & 2,386.1 & 150,324 \\
+\end{tabular}
+\caption{Per-contract dataset statistics (percentiles, mean and total over 63 contracts).}
+\label{table:percentile-data-stats}
+\end{table}
 
 \section{Methodology}
 
@@ -70,6 +183,9 @@ scoring them as incorrect is invalid, therefore when an item in some contract ha
 
 The \texttt{\_alternatives} field is applied to all sorts of golden fields that might have multiple correct values. Use cases other than the value unit codes include: 
 an alternative supplier when contract mentions several supplier instances, or an alternative identification scheme (EDRPOU/IPN) for individual enterprenours suppliers. 
+
+During evaluation all context files are normalized into individual images of JPEG format and passed into a model. Documents (e.g. pdfs, docs) are parsed into individual pages 
+and rendered as a JPEG images, while images of other formats are converted to JPEG. Thus any multimodal language model can be evaluated with the benchmark. 
 
 \subsection{Evaluation metrics}
 
@@ -202,7 +318,7 @@ while macro-F1 computes F1 per contract and averages the results.
 
 \section{Experiments and results}
 
-\section{Conclusions}
+\section{Conclusions and Future Work}
 
 % I'll ask claude later to format the bibliography properly hate that 
 \begin{thebibliography}{9}
@@ -215,5 +331,238 @@ while macro-F1 computes F1 per contract and averages the results.
     \bibitem{extract-bench} ExtractBench: A benchmark and evaluation Methodology for complex StructuredExtraction, \href{https://arxiv.org/abs/2602.12247}{url}
     \bibitem{token-set-ratio} RapidFuzz, \texttt{token\_set\_ratio}, \href{https://github.com/rapidfuzz/RapidFuzz/blob/7e220c82a8fa0c55cd1ce3d3d0716f4c82c5e9b0/src/rapidfuzz/fuzz_py.py#L395-L506}{url}
 \end{thebibliography}
+
+\appendix
+
+\section{Extraction schema}
+\label{app:schema}
+
+\begin{Verbatim}[breaklines=true, breakanywhere=true, fontsize=\small]
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Prozorro Contract (simplified)",
+  "description": "Subset of api_schema.json with fields that can be extracted from the text of a contract PDF. Validates the `data` of GET /api/2.5/contracts/{id}.",
+  "type": "object",
+  "properties": {
+    "contractNumber": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "description": "Предмет договору"
+    },
+    "dateSigned": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "period": {
+      "$ref": "#/$defs/Period",
+      "description": "Строк дії договору"
+    },
+    "value": {
+      "$ref": "#/$defs/ContractValue"
+    },
+    "buyer": {
+      "$ref": "#/$defs/Organization",
+      "description": "Замовник"
+    },
+    "suppliers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Organization"
+      }
+    },
+    "items": {
+      "type": "array",
+      "description": "Специфікація",
+      "items": {
+        "$ref": "#/$defs/Item"
+      }
+    }
+  },
+  "$defs": {
+    "Period": {
+      "type": "object",
+      "properties": {
+        "startDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "Value": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "default": "UAH"
+        },
+        "valueAddedTaxIncluded": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ContractValue": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Value"
+        }
+      ],
+      "properties": {
+        "amountNet": {
+          "type": "number",
+          "description": "Сума без ПДВ"
+        }
+      }
+    },
+    "Identifier": {
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "type": "string",
+          "description": "UA-EDR, UA-IPN ..."
+        },
+        "id": {
+          "type": "string",
+          "description": "ЄДРПОУ / РНОКПП"
+        },
+        "legalName": {
+          "type": "string"
+        }
+      }
+    },
+    "Address": {
+      "type": "object",
+      "properties": {
+        "streetAddress": {
+          "type": "string"
+        },
+        "locality": {
+          "type": "string", 
+          "description": "Населений пункт"
+        },
+        "region": {
+          "type": "string", 
+          "description": "Область"
+        },
+        "postalCode": {
+          "type": "string"
+        },
+        "countryName": {
+          "type": "string"
+        }
+      }
+    },
+    "Organization": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "identifier": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "address": {
+          "$ref": "#/$defs/Address"
+        }
+      }
+    },
+    "Classification": {
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "type": "string",
+          "description": "ДК021, ДКПП, INN, ..."
+        },
+        "id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "Unit": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Код за UN/CEFACT, напр. H87"
+        },
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/ContractValue",
+          "description": "Ціна за одиницю"
+        }
+      }
+    },
+    "Item": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        },
+        "classification": {
+          "$ref": "#/$defs/Classification"
+        },
+        "deliveryDate": {
+          "$ref": "#/$defs/Period"
+        },
+        "deliveryAddress": {
+          "$ref": "#/$defs/Address"
+        }
+      }
+    }
+  }
+}
+\end{Verbatim}
+
+
+\section{System prompt}
+\label{app:prompt}
+
+\begin{Verbatim}[breaklines=true, breakanywhere=true, fontsize=\small]
+You are a helpful AI assistant. Your task is to fill in the contract schema based on the provided context, which consists of individual document page images relevant to the contract.
+
+The JSON schema is provided below:
+
+{{JSON_SCHEMA}}
+
+To complete this task, carefully review the context. Follow these rules when filling in the schema:
+1. Fill in the contract based solely on the information available in the context, exactly as it is written there (though you should correct obvious typos).
+2. Fill in only the information you are confident about. If a field cannot be filled in unambiguously, skip it.
+3. However, some information that is not explicitly stated in the document may still be confidently inferred from the context.
+Examples of such confident inferences include:
+* filling in the price including VAT for an item (if VAT applies to it), even though only the price excluding VAT is stated;
+* determining the item classification from its description, according to the classification used in Ukrainian legal documents, and refining it to a more specific code where possible;
+* determining the region from the locality;
+* updating the delivery end date if the contract has been extended;
+* determining the currency;
+* etc.
+4. The filled-in contract should reflect the latest version of the contract based on the entire context, taking into account all additional agreements, supplementary documents, etc.
+5. Monetary amounts should be rounded to two decimal places.
+6. If VAT does not apply to an item, fill in its value with amount equal to amountNet and valueAddedTaxIncluded set to false.
+7. If it is not stated whether VAT applies to an item, and this cannot be inferred from the context, fill in only amount and skip amountNet and valueAddedTaxIncluded.
+8. Items should be classified according to ДК 021:2015.
+9. Unit codes should follow UN/CEFACT.
+10. Date fields should contain only the date: set the time to 00:00:00 and the timezone to UTC (e.g., 2024-03-31T00:00:00+00:00).
+
+Return only the JSON extracted from the documents as your response.
+\end{Verbatim}
 
 \end{document}
