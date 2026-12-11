@@ -441,6 +441,35 @@ is how much chinese models showed to be capable in the task, while being cheap. 
 not taking into account that most of the requests failed. Command-A by Cohere performs the worst, and the best performer is gemini-4-hydrogen also being the most expensive. 
 Figure \ref{fig:pareto} shows the Pareto frontier between cost and macro-F1 score.
 
+\subsection{Why models fail}
+
+In table \ref{table:errors} is presented a detailed breakdown of model scores. 
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l r r r r r r r r}
+Model & TP & Wrong & FN & FP & TP \% & Wrong \% & FN \% & FP \% \\
+\hline
+gemini-4-hydrogen      & 12,326 &   860 &   500 & 493 & 86.9 &  6.1 &  3.5 & 3.5 \\
+glm-5.3-flash          &  9,173 &   931 &   739 & 227 & 82.9 &  8.4 &  6.7 & 2.1 \\
+claude-haiku-5-5       & 11,037 & 1,263 & 1,386 & 953 & 75.4 &  8.6 &  9.5 & 6.5 \\
+deepseek-flash         & 10,321 & 1,364 & 2,001 & 307 & 73.8 &  9.7 & 14.3 & 2.2 \\
+mistral-small-latest   &  1,782 &   570 &   522 & 316 & 55.9 & 17.9 & 16.4 & 9.9 \\
+gpt-6-luna             &  6,561 &   799 & 6,326 &  25 & 47.9 &  5.8 & 46.1 & 0.2 \\
+grok-4.3               &  6,462 & 1,356 & 5,868 & 228 & 46.4 &  9.7 & 42.2 & 1.6 \\
+command-a-plus-05-2026 &  1,028 &   566 & 1,477 & 270 & 30.8 & 16.9 & 44.2 & 8.1 \\
+\end{tabular}
+\caption{Field-level outcomes per model over successfully processed contracts: correct (TP), wrong value (Wrong), missing (FN) and extra (FP) fields. Percentages are shares of all field outcomes (TP + Wrong + FN + FP) and sum to 100\% per model.}
+\label{table:errors}
+\end{table}
+
+Command-A and Mistral have the highest rates of both wrong values and extra fields (Wrong and FP), even though they were scored only on the smaller contracts they were able to process.
+GPT-6 Luna, Grok 4.3 and Command-A miss fields most often, with FN rates above 40\%.
+Gemini-4-hydrogen performs best, with the highest share of correct fields (86.9\%) and the lowest rate of missing fields (3.5\%). A good sign on validity of the benchmark is that known more capable models 
+perform the best.
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{imgs/pareto.png}
