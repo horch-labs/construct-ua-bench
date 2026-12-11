@@ -1,4 +1,4 @@
-\documentclass[12pt, letterpaper]{article}
+\documentclass[11pt, a4paper]{article}
 
 \usepackage{algorithm}
 \usepackage{amsmath}
@@ -357,7 +357,11 @@ Character normalization consists of replacing Latin letters that look identical 
 
 When a word has a set of potential abbreviations, all of them are defined and substituted with a common abbreviation.
 For example, the Ukrainian word ``проспект'' (avenue) is commonly abbreviated as ``просп'', ``пр.-т'' or ``пр'',
-so the regular expression for this abbreviation might look like: ``проспект|просп|пр\textbackslash.?-т|пр => просп.''.
+so the regular expression for this abbreviation might look like:
+
+\begin{Verbatim}[fontsize=\small, xleftmargin=2em]
+проспект|просп|пр\.?-т|пр => просп.
+\end{Verbatim}
 
 \subsection{Scoring}
 
