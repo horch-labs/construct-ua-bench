@@ -480,6 +480,23 @@ perform the best.
 
 \section{Conclusions and Future Work}
 
+We introduced the first Ukrainian structured extraction benchmark that was composed by sampling Ukrainian government procurument contracts from large publicly available corpus,
+selecting using heuristics smaller subset, and manually annotating and curating 63 contracts.
+
+The benchmark tests not only structured extraction of a text from documents in Ukrainian language, but abilities of a model to understand ukrainian paperworks, correctly resemble latest version of the contract 
+taking into account additional agreements that change main contract terms, ukrainian handwritten cursive understanding and capilities to manage large verbose visual context of unrelated documents. 
+
+We also benchmark cost-effective frontier models on the composed benchmark, and report the results. 
+
+We see the following potential future works directions: 
+
+\begin{itemize}
+  \item Due to funding limits we sample each model per contract only ones, a more reliable report should sample model per each contract several times, especially considering that we do not change the sampling params; 
+  \item Benchmarking the open-source models;
+  \item Extending the benchmark by including different schema variations, and documents from other data sources; 
+  \item Generating a silver train benchmark data and reporting an experiment of fine-tuning open-source model on it and reporting how the benchmark results of fine-tuned vs base model changed.  
+\end{itemize}
+
 % I'll ask claude later to format the bibliography properly hate that 
 \begin{thebibliography}{11}
     \bibitem{conor2024} StructuredRAG: JSON Response Formatting with Large Language Models
