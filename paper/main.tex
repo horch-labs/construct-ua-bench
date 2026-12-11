@@ -375,6 +375,79 @@ while macro-F1 computes F1 per contract and averages the results.
 
 \section{Experiments and results}
 
+In our experiments our main interest was to understand at what extent frontier language models from major AI labs available via API
+are capable to perform structured extraction from documents in the Ukrainian language. We belive that benchmarking firstly
+the frontier language models shows the capabilites in this task of SOTA models, that are commonly used in various user applications
+because of ease of integrating such a models through their provider APIs, elminating need to actually deploy adn serve the models. 
+
+We covered the most popular lagnuage models providers. When choosing a model from a provider, we folloed the principle of 
+selecting the latest and the most cost-effective model available, since the task itself does not require extensive agentic 
+capabilies (e.g. coding), but simply requires correctly perform structured extraction taking into account the whole provided context. 
+In table \ref{table:models} is provided information on selected providers along with models. In total 8 models were used in the benchmarking. 
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{c p{0.5\linewidth}}
+  Provider & Model \\
+  \hline
+  anthropic & claude-haiku-5-5 \\ 
+  openai & gpt-6-luna \\
+  cohere & command-a-plus-05-2026 \\ 
+  deepseek & deepseek-flash \\ 
+  gemini & gemini-4-hydrogen \\ 
+  mistral & mistral-small-latest \\ 
+  xai & grok-4.3 \\ 
+  zai & glm-5.3-flash \\  
+\end{tabular}
+\caption{Providers and models evaluated in the benchmark}
+\label{table:models}
+\end{table}
+
+\subsection{Main results}
+
+In the table \ref{table:main-results} are presented the results we obtained on our benchmark. 
+When looking at scores it is important to keep in mind the following: 
+
+\begin{itemize}
+  \item All of the models were provided with zero-shot sytem prompt available in Appendix \ref{app:prompt};
+  \item We do not specify any sampling parameters and rely on the default ones from provider. This was done since many LLM providers turned off speicification of sampling parameters for reasoning models;
+  \item When reasoning model is benchmark we set reasoning efforts as medium and belive that this is fair approach. Not all providers expose auto mode; 
+  \item Table reports the count of passed requests. The failed requests come from some providers limiting count of images possible to pass in one API request (e.g. Cohere limits to 20, Mistral to 8 images per request); 
+  \item We do not use any forms of JSON contraint decoding modes available from LLM providers, and models do not fail from submitting inparsable JSON, only because of image limits per call mentioned earlier. We decided to skip this in favor of benchmark generability. Additionaly \cite{extract-bench} reports that constrained JSON decoding actually \emph{worsens} the score on complex schemas;
+  \item Each example was provided only once. We aknowledge that it is not reliable to report the scores from only one time sampling, especially from reasoning language models with temperature parameter not zeroed out, however due to limits in funding we had resources only run one request per model; 
+  \item The cohere costs 0 dollars because we used the developer free tier available, and grateful for this opportunity. 
+\end{itemize}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{l r r r r}
+Model & Micro F1 & Macro F1 & Passed & Cost (USD) \\
+\hline
+gemini-4-hydrogen      & 0.901 & 0.922 & 63/63 & 7.43 \\
+glm-5.3-flash          & 0.866 & 0.860 & 56/63 & 1.31 \\
+claude-haiku-5-5       & 0.819 & 0.837 & 63/63 & 2.14 \\
+deepseek-flash         & 0.804 & 0.850 & 63/63 & 0.76 \\
+mistral-small-latest   & 0.643 & 0.696 & 16/63 & 0.08 \\
+gpt-6-luna             & 0.623 & 0.747 & 63/63 & 0.70 \\
+grok-4.3               & 0.595 & 0.689 & 63/63 & 6.64 \\
+command-a-plus-05-2026 & 0.417 & 0.440 & 17/63 & 0.00 \\
+\end{tabular}
+\caption{Benchmark results per model: micro and macro F1, number of successfully processed contracts out of 63, and total API cost in USD. F1 scores are computed over successfully processed contracts only.}
+\label{table:main-results}
+\end{table}
+
+The Spearman correlation between macro-F1 score and cost is around 0.257 (excluding Mistral and Cohere). Probably the most surprising thing from the results
+is how much chinese models showed to be capable in the task, while being cheap. The mistral model that we expected to perform well with an European language performs mediocre, 
+not taking into account that most of the requests failed. Command-A by Cohere performs the worst, and the best performer is gemini-4-hydrogen also being the most expensive. 
+Figure \ref{fig:pareto} shows the Pareto frontier between cost and macro-F1 score.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{imgs/pareto.png}
+\caption{Total cost vs.\ macro F1 per model, with the Pareto frontier (dashed). Hollow markers denote models that failed some contracts; their scores cover only the contracts they processed.}
+\label{fig:pareto}
+\end{figure}
+
 \section{Conclusions and Future Work}
 
 % I'll ask claude later to format the bibliography properly hate that 
