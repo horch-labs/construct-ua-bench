@@ -22,7 +22,19 @@
 \maketitle
 
 \begin{abstract}
-Abstract goes here
+Large language models are widely used to extract structured information from documents,
+yet existing structured extraction benchmarks are almost exclusively English. We present
+ConStruct-UA, the first benchmark for schema-driven structured extraction from Ukrainian
+documents. It consists of 63 public procurement contracts from the Prozorro system
+(2016--2026), comprising 493 files and 1,715 pages, including scans, handwriting and
+additional agreements that amend the original contract terms. The gold annotations were
+manually curated to reflect the final state of each contract under a nested JSON schema,
+and predictions are scored per field with schema-defined exact, fuzzy and array-alignment
+metrics. We evaluate eight cost-effective frontier models from major providers.
+Gemini-4-hydrogen performs best with a macro F1 of 0.922, while, surprisingly, the Chinese
+models GLM-5.3-flash and DeepSeek-flash follow closely (0.860 and 0.850) at a fraction of
+its cost. Overall, performance is only weakly related to cost, and several models lose
+most of their score by omitting fields.
 \end{abstract}
 
 \section{Introduction}
@@ -226,7 +238,7 @@ Output tokens     & 360  & 610  & 1,133 & 3,335 & 4,922 & 6,716 & 14,037 & 2,386
 
 \section{Methodology}
 
-We tried to create a methodology to judge the models as fair as possible considering the problematics of the domain. 
+We tried to design a methodology that judges the models as fairly as possible, given the challenges of the domain.
 Our evaluation methodology is largely based on the approaches presented in \cite{vrdu} and \cite{extract-bench}.
 Specifically, from \cite{vrdu} we take the benchmark scoring approach, which reports micro and macro F1 scores,
 while from \cite{extract-bench} we take the schema-driven evaluation approach, where each individual schema field
@@ -376,15 +388,15 @@ while macro-F1 computes F1 per contract and averages the results.
 
 \section{Experiments and results}
 
-In our experiments our main interest was to understand at what extent frontier language models from major AI labs available via API
-are capable to perform structured extraction from documents in the Ukrainian language. We belive that benchmarking firstly
-the frontier language models shows the capabilites in this task of SOTA models, that are commonly used in various user applications
-because of ease of integrating such a models through their provider APIs, elminating need to actually deploy adn serve the models. 
+In our experiments, our main interest was to understand to what extent frontier language models from major AI labs, available via API,
+are capable of performing structured extraction from documents in the Ukrainian language. We believe that benchmarking frontier
+language models first shows the capabilities of SOTA models in this task, since these models are commonly used in various user applications
+because they are easy to integrate through provider APIs, which eliminates the need to deploy and serve the models.
 
-We covered the most popular lagnuage models providers. When choosing a model from a provider, we folloed the principle of 
-selecting the latest and the most cost-effective model available, since the task itself does not require extensive agentic 
-capabilies (e.g. coding), but simply requires correctly perform structured extraction taking into account the whole provided context. 
-In table \ref{table:models} is provided information on selected providers along with models. In total 8 models were used in the benchmarking. 
+We covered the most popular language model providers. When choosing a model from a provider, we followed the principle of
+selecting the latest and most cost-effective model available, since the task itself does not require extensive agentic
+capabilities (e.g.\ coding), but simply requires performing structured extraction correctly, taking into account the whole provided context.
+Table \ref{table:models} lists the selected providers along with their models. In total, 8 models were used in the benchmark.
 
 \begin{table}[h!]
 \centering
@@ -406,17 +418,17 @@ In table \ref{table:models} is provided information on selected providers along 
 
 \subsection{Main results}
 
-In the table \ref{table:main-results} are presented the results we obtained on our benchmark. 
-When looking at scores it is important to keep in mind the following: 
+Table \ref{table:main-results} presents the results we obtained on our benchmark.
+When looking at the scores, it is important to keep the following in mind:
 
 \begin{itemize}
-  \item All of the models were provided with zero-shot sytem prompt available in Appendix \ref{app:prompt};
-  \item We do not specify any sampling parameters and rely on the default ones from provider. This was done since many LLM providers turned off speicification of sampling parameters for reasoning models;
-  \item When reasoning model is benchmark we set reasoning efforts as medium and belive that this is fair approach. Not all providers expose auto mode; 
-  \item Table reports the count of passed requests. The failed requests come from some providers limiting count of images possible to pass in one API request (e.g. Cohere limits to 20, Mistral to 8 images per request); 
-  \item We do not use any forms of JSON contraint decoding modes available from LLM providers, and models do not fail from submitting inparsable JSON, only because of image limits per call mentioned earlier. We decided to skip this in favor of benchmark generability. Additionaly \cite{extract-bench} reports that constrained JSON decoding actually \emph{worsens} the score on complex schemas;
-  \item Each example was provided only once. We aknowledge that it is not reliable to report the scores from only one time sampling, especially from reasoning language models with temperature parameter not zeroed out, however due to limits in funding we had resources only run one request per model; 
-  \item The cohere costs 0 dollars because we used the developer free tier available, and grateful for this opportunity. 
+  \item All of the models were provided with the zero-shot system prompt available in Appendix \ref{app:prompt};
+  \item We do not specify any sampling parameters and rely on the providers' defaults. This was done because many LLM providers no longer allow specifying sampling parameters for reasoning models;
+  \item When a reasoning model is benchmarked, we set the reasoning effort to medium, which we believe is a fair approach, since not all providers expose an auto mode;
+  \item The table reports the number of passed requests. Most failed requests are caused by providers limiting the images that can be passed in one API request (Cohere allows at most 20 images and 20 megapixels in total, Mistral at most 8 images); the 7 failed requests of GLM are request timeouts;
+  \item We do not use any form of constrained JSON decoding offered by LLM providers, and no model failed because of unparsable JSON; all failures are caused by the image limits and timeouts mentioned above. We skipped constrained decoding in favor of the benchmark's generality. Additionally, \cite{extract-bench} reports that constrained JSON decoding actually \emph{worsens} scores on complex schemas;
+  \item Each example was run only once. We acknowledge that reporting scores from a single sample is not fully reliable, especially for reasoning language models whose temperature is not set to zero; however, due to funding limits, we only had the resources to run one request per model per contract;
+  \item Cohere's cost is 0 dollars because we used its free developer tier, and we are grateful for this opportunity.
 \end{itemize}
 
 \begin{table}[h!]
@@ -437,14 +449,14 @@ command-a-plus-05-2026 & 0.417 & 0.440 & 17/63 & 0.00 \\
 \label{table:main-results}
 \end{table}
 
-The Spearman correlation between macro-F1 score and cost is around 0.257 (excluding Mistral and Cohere). Probably the most surprising thing from the results
-is how much chinese models showed to be capable in the task, while being cheap. The mistral model that we expected to perform well with an European language performs mediocre, 
-not taking into account that most of the requests failed. Command-A by Cohere performs the worst, and the best performer is gemini-4-hydrogen also being the most expensive. 
+The Spearman correlation between macro-F1 score and cost is $\rho = 0.257$ (excluding Mistral and Cohere). Probably the most surprising result
+is how capable the Chinese models proved to be in this task while being cheap. The Mistral model, which we expected to perform well on a European language, performs mediocrely,
+even without taking into account that most of its requests failed. Command-A by Cohere performs the worst, and the best performer is gemini-4-hydrogen, which is also the most expensive.
 Figure \ref{fig:pareto} shows the Pareto frontier between cost and macro-F1 score.
 
 \subsection{Why models fail}
 
-In table \ref{table:errors} is presented a detailed breakdown of model scores. 
+Table \ref{table:errors} presents a detailed breakdown of model scores.
 
 \begin{table}[h!]
 \centering
@@ -468,8 +480,8 @@ command-a-plus-05-2026 &  1,028 &   566 & 1,477 & 270 & 30.8 & 16.9 & 44.2 & 8.1
 
 Command-A and Mistral have the highest rates of both wrong values and extra fields (Wrong and FP), even though they were scored only on the smaller contracts they were able to process.
 GPT-6 Luna, Grok 4.3 and Command-A miss fields most often, with FN rates above 40\%.
-Gemini-4-hydrogen performs best, with the highest share of correct fields (86.9\%) and the lowest rate of missing fields (3.5\%). A good sign on validity of the benchmark is that known more capable models 
-perform the best.
+Gemini-4-hydrogen performs best, with the highest share of correct fields (86.9\%) and the lowest rate of missing fields (3.5\%). A good sign for the validity of the benchmark is that models known to be more capable
+perform best.
 
 \begin{figure}[t]
 \centering
@@ -480,21 +492,21 @@ perform the best.
 
 \section{Conclusions and Future Work}
 
-We introduced the first Ukrainian structured extraction benchmark that was composed by sampling Ukrainian government procurument contracts from large publicly available corpus,
-selecting using heuristics smaller subset, and manually annotating and curating 63 contracts.
+We introduced the first Ukrainian structured extraction benchmark, composed by sampling Ukrainian government procurement contracts from a large publicly available corpus,
+selecting a smaller subset using heuristics, and manually annotating and curating 63 contracts.
 
-The benchmark tests not only structured extraction of a text from documents in Ukrainian language, but abilities of a model to understand ukrainian paperworks, correctly resemble latest version of the contract 
-taking into account additional agreements that change main contract terms, ukrainian handwritten cursive understanding and capilities to manage large verbose visual context of unrelated documents. 
+The benchmark tests not only structured extraction of text from documents in the Ukrainian language, but also a model's ability to understand Ukrainian paperwork, correctly reconstruct the latest version of the contract
+taking into account additional agreements that change the main contract terms, understand Ukrainian handwritten cursive, and manage a large, verbose visual context of unrelated documents.
 
-We also benchmark cost-effective frontier models on the composed benchmark, and report the results. 
+We also benchmark cost-effective frontier models on the composed benchmark and report the results.
 
-We see the following potential future works directions: 
+We see the following directions for future work:
 
 \begin{itemize}
-  \item Due to funding limits we sample each model per contract only ones, a more reliable report should sample model per each contract several times, especially considering that we do not change the sampling params; 
-  \item Benchmarking the open-source models;
-  \item Extending the benchmark by including different schema variations, and documents from other data sources; 
-  \item Generating a silver train benchmark data and reporting an experiment of fine-tuning open-source model on it and reporting how the benchmark results of fine-tuned vs base model changed.  
+  \item Due to funding limits, we sample each model only once per contract; a more reliable evaluation should sample each model several times per contract, especially since we do not change the sampling parameters;
+  \item Benchmarking open-source models;
+  \item Extending the benchmark with different schema variations and documents from other data sources;
+  \item Generating silver training data, fine-tuning an open-source model on it, and reporting how the benchmark results of the fine-tuned model compare to those of the base model.
 \end{itemize}
 
 % I'll ask claude later to format the bibliography properly hate that 
