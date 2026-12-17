@@ -261,6 +261,8 @@ if __name__ == "__main__":
                         help="only run this contract id (repeatable); default: all contracts")
     parser.add_argument("--schema", default="full", choices=SCHEMAS,
                         help="schema (and matching prompt) to extract and evaluate with (default: %(default)s)")
+    parser.add_argument("--bench", type=Path, default=_data_path,
+                        help="directory with contract folders (default: %(default)s)")
     parser.add_argument("--db", type=Path, default=BENCH_DB_PATH,
                         help="SQLite file with the results (default: %(default)s)")
     parser.add_argument("--wait", type=float, default=0.0, metavar="SECONDS",
@@ -270,9 +272,9 @@ if __name__ == "__main__":
                         help="run again the contracts that failed before (default: skip every stored contract)")
     args = parser.parse_args()
 
-    missing = [c for c in args.contracts or [] if not (_data_path / c / "contract.json").is_file()]
+    missing = [c for c in args.contracts or [] if not (args.bench / c / "contract.json").is_file()]
     if missing:
-        raise SystemExit(f"unknown contract id(s) in {_data_path}: {', '.join(missing)}")
+        raise SystemExit(f"unknown contract id(s) in {args.bench}: {', '.join(missing)}")
 
     model, llm_kwargs = resolve_llm_target(args.provider, args.model, args.api_base)
     if "api_base" in llm_kwargs:
@@ -292,7 +294,7 @@ if __name__ == "__main__":
     stopped = None  # set to the exception that ends the run early (no funds)
     last_request = None  # time.monotonic() when the previous request finished
 
-    for sample in iter_contracts(contract_ids=contract_ids, skip=skip):
+    for sample in iter_contracts(data_path=args.bench, contract_ids=contract_ids, skip=skip):
         cid = sample["contract_id"]
         images = [img for d in sample["documents"] for img in d["images"]]
         print(f"{cid}: {len(images)} pages -> {model}")
@@ -335,7 +337,7 @@ if __name__ == "__main__":
             if f["status"] != "tp":
                 print(f"    {f['status']} {f['field']}: gold={f['gold']!r} pred={f['pred']!r}")
 
-    totals = summarize(db, run, schema, contract_ids=contract_ids)
+    totals = summarize(db, run, schema, data_path=args.bench, contract_ids=contract_ids)
     db.close()
     print_summary(totals, model, args.schema, schema_path, time.time() - started)
     if stopped is not None:
