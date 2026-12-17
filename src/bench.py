@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import sqlite3
 from datetime import datetime, timezone
@@ -19,8 +20,31 @@ from .prompts import (
 
 _data_path = BENCH_DIR
 
-# LiteLLM provider prefixes we have API keys for in .env (<PROVIDER>_API_KEY)
-PROVIDERS = ("openai", "anthropic", "gemini", "deepseek", "groq", "zai", "cohere", "mistral", "openrouter", "xai")
+# LiteLLM provider prefixes we have API keys for in .env (<PROVIDER>_API_KEY),
+# plus self-hosted providers like vllm (routed via LiteLLM's hosted_vllm)
+PROVIDERS = ("openai", "anthropic", "gemini", "deepseek", "groq", "zai", "cohere", "mistral", "openrouter", "xai", "vllm")
+LITELLM_PROVIDER = {"vllm": "hosted_vllm"}
+DEFAULT_VLLM_API_BASE = "http://localhost:8000/v1"
+
+
+def resolve_llm_target(provider: str, model_name: str, api_base: str | None = None) -> tuple[str, dict]:
+    """Map CLI provider/model/api_base to LiteLLM's model string and extra call_llm kwargs."""
+    litellm_provider = LITELLM_PROVIDER.get(provider, provider)
+    model = f"{litellm_provider}/{model_name}"
+    kwargs = {}
+    if provider == "vllm":
+        api_base = (
+            api_base
+            or os.getenv("VLLM_API_BASE")
+            or os.getenv("HOSTED_VLLM_API_BASE")
+            or DEFAULT_VLLM_API_BASE
+        )
+        api_key = os.getenv("VLLM_API_KEY") or os.getenv("HOSTED_VLLM_API_KEY")
+        if api_key:
+            kwargs["api_key"] = api_key
+    if api_base:
+        kwargs["api_base"] = api_base
+    return model, kwargs
 
 # schema variant -> (schema file, prompt template); the schema is both shown to the model
 # and used to project gold and pred before evaluation, so only its fields are scored
@@ -227,9 +251,12 @@ if __name__ == "__main__":
                     "running the same model/provider/schema again continues where it stopped.")
     parser.add_argument("model", nargs="?", default="gpt-6-luna",
                         help="model name as the provider calls it (default: %(default)s); "
-                             "for openrouter include the vendor, e.g. qwen/qwen2.5-vl-72b-instruct")
+                             "for openrouter/vllm include the vendor/served name, e.g. qwen/qwen2.5-vl-72b-instruct")
     parser.add_argument("--provider", default="openai", choices=PROVIDERS,
                         help="LiteLLM provider; its API key is read from .env (default: %(default)s)")
+    parser.add_argument("--api-base", default=None, metavar="URL",
+                        help="custom OpenAI-compatible API base URL (for --provider vllm, falls back to "
+                             f"VLLM_API_BASE, HOSTED_VLLM_API_BASE, or {DEFAULT_VLLM_API_BASE})")
     parser.add_argument("--contract", action="append", dest="contracts", metavar="ID",
                         help="only run this contract id (repeatable); default: all contracts")
     parser.add_argument("--schema", default="full", choices=SCHEMAS,
@@ -247,7 +274,9 @@ if __name__ == "__main__":
     if missing:
         raise SystemExit(f"unknown contract id(s) in {_data_path}: {', '.join(missing)}")
 
-    model = f"{args.provider}/{args.model}"  # LiteLLM routes by "<provider>/<model>"
+    model, llm_kwargs = resolve_llm_target(args.provider, args.model, args.api_base)
+    if "api_base" in llm_kwargs:
+        print(f"api_base: {llm_kwargs['api_base']}")
     schema_path, template = SCHEMAS[args.schema]
     schema = load_schema(schema_path)
     prompt = build_prompt(schema, template)
@@ -279,8 +308,9 @@ if __name__ == "__main__":
                 images,
                 model,
                 reasoning_effort='medium', # setting reasoning mode as `medium` is probably the most fair and cost effective option
-                drop_params=True # TODO drops parameters that are not supported for the provided provider and warns about it, e.g. command-a-plus-05-2026 from
-                                 # cohere does not support reasoning_effort => drops and warns about it
+                drop_params=True, # TODO drops parameters that are not supported for the provided provider and warns about it, e.g. command-a-plus-05-2026 from
+                                  # cohere does not support reasoning_effort => drops and warns about it
+                **llm_kwargs,
             )
         except Exception as e:
             if is_out_of_funds(e):
