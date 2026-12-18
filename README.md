@@ -11,6 +11,8 @@ As of November 2026, the public Prozorro contracts feed holds **29,163,810 signe
 * [docs](https://drive.google.com/drive/u/0/folders/1cSngWm0fpKSDo6d4rfWjWeZsNFSbV56a)
 * [the bench itself](https://drive.google.com/drive/u/0/folders/13lPpHatOFHesjns2aR-5LlCqpaV479rg) 
 * [the paper draft](https://docs.google.com/document/d/1YoeNscg78JqXTLP8reZpYJTNRlrn0ywN5brEdlyVeMI/edit?usp=sharing) 
+* [gemma-4-12b-it benchmarking notebook](https://colab.research.google.com/drive/1bnD1RK23WMXdSlVYUXaK7f2NCpceZtVO)
+* [gemma-4-12b-it SFT notebook](...)
 
 ### setup
 
