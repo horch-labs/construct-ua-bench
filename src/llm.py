@@ -52,12 +52,43 @@ def _usage(response) -> dict:
     }
 
 
+def _reasoning(response) -> str | None:
+    """Extract the reasoning trace from a litellm response, if the provider returned one."""
+    choices = getattr(response, "choices", None)
+    if not choices:
+        return None
+    msg = getattr(choices[0], "message", None)
+    if msg is None:
+        return None
+    rc = getattr(msg, "reasoning_content", None) or getattr(msg, "reasoning", None)
+    if isinstance(rc, str) and rc:
+        return rc
+    blocks = getattr(msg, "thinking_blocks", None)
+    if blocks:
+        parts = []
+        for b in blocks:
+            text = b.get("thinking") if isinstance(b, dict) else getattr(b, "thinking", None)
+            if text:
+                parts.append(text)
+        if parts:
+            return "\n\n".join(parts)
+    items = getattr(msg, "reasoning_items", None)
+    if items:
+        return json.dumps(items, ensure_ascii=False, default=str)
+    psf = getattr(msg, "provider_specific_fields", None)
+    if isinstance(psf, dict):
+        rc = psf.get("reasoning_content") or psf.get("reasoning")
+        if isinstance(rc, str) and rc:
+            return rc
+    return None
+
+
 def call_llm(prompt: str, images: list, model: str, **kwargs) -> tuple:
     """Send the prompt and page images to `model`.
 
-    Returns (contract dict, usage dict with prompt/completion/total tokens and cost).
+    Returns (contract dict, usage dict with prompt/completion/total tokens and cost, reasoning trace or None).
     If the reply is not valid JSON, the call was still paid for: the raised error carries
-    the usage as `e.usage`.
+    the usage as `e.usage` and any reasoning trace as `e.reasoning`.
     Extra kwargs (temperature, max_tokens, api_base, timeout, ...) go straight to litellm.completion.
     """
     content = [{"type": "text", "text": prompt}] + [_image_part(img) for img in images]
@@ -67,8 +98,10 @@ def call_llm(prompt: str, images: list, model: str, **kwargs) -> tuple:
         **kwargs,
     )
     usage = _usage(response)
+    reasoning = _reasoning(response)
     try:
-        return parse_json(response.choices[0].message.content or ""), usage
+        return parse_json(response.choices[0].message.content or ""), usage, reasoning
     except Exception as e:
         e.usage = usage
+        e.reasoning = reasoning
         raise

@@ -109,6 +109,7 @@ CREATE TABLE IF NOT EXISTS results (
     error_type        TEXT,            -- exception class name, if failed
     error_message     TEXT,
     prediction        TEXT,            -- JSON returned by the model, as parsed
+    reasoning         TEXT,            -- reasoning/thinking trace, if returned by the provider
     pages             INTEGER,
     prompt_tokens     INTEGER,
     completion_tokens INTEGER,
@@ -125,17 +126,24 @@ def open_db(path=BENCH_DB_PATH) -> sqlite3.Connection:
     db = sqlite3.connect(path)
     db.row_factory = sqlite3.Row
     db.execute(_SCHEMA_SQL)
+    cols = {r[1] for r in db.execute("PRAGMA table_info(results)")}
+    if "reasoning" not in cols:
+        db.execute("ALTER TABLE results ADD COLUMN reasoning TEXT")
     return db
 
 
 def save_result(db, run: dict, contract_id: str, *, status: str, pages: int, prediction=None,
-                usage=None, error: BaseException | None = None) -> None:
+                reasoning: str | None = None, usage=None, error: BaseException | None = None) -> None:
     usage = usage or {}
     db.execute(
-        "INSERT OR REPLACE INTO results VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        """INSERT OR REPLACE INTO results (
+            provider, model, schema, contract_id, status, error_type, error_message,
+            prediction, reasoning, pages, prompt_tokens, completion_tokens, cost, finished_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (run["provider"], run["model"], run["schema"], contract_id, status,
          type(error).__name__ if error else None, str(error) if error else None,
          json.dumps(prediction, ensure_ascii=False) if prediction is not None else None,
+         reasoning,
          pages, usage.get("prompt_tokens"), usage.get("completion_tokens"), usage.get("cost"),
          datetime.now(timezone.utc).isoformat(timespec="seconds")),
     )
@@ -305,7 +313,7 @@ if __name__ == "__main__":
                 print(f"  waiting {pause:.1f}s")
                 time.sleep(pause)
         try:
-            pred, usage = call_llm(
+            pred, usage, reasoning = call_llm(
                 prompt,
                 images,
                 model,
@@ -321,14 +329,16 @@ if __name__ == "__main__":
                 print(f"  out of funds, stopping: {type(e).__name__}: {e}")
                 break
             print(f"  extraction failed: {type(e).__name__}: {e}")
-            # a reply that is not valid JSON was still paid for: keep its tokens and cost
+            # a reply that is not valid JSON was still paid for: keep its tokens, cost, and reasoning trace
             save_result(db, run, cid, status="failed", pages=len(images), error=e,
+                        reasoning=getattr(e, "reasoning", None),
                         usage=getattr(e, "usage", None))
             continue
         finally:
             last_request = time.monotonic()  # failed requests count against rate limits too
 
-        save_result(db, run, cid, status="success", pages=len(images), prediction=pred, usage=usage)
+        save_result(db, run, cid, status="success", pages=len(images), prediction=pred,
+                    reasoning=reasoning, usage=usage)
         result = evaluate(normalize(sample["gold"], schema), normalize(pred, schema))
         print(f"  P={result['precision']:.3f} R={result['recall']:.3f} F1={result['f1']:.3f} "
               f"(tp={result['tp']} wrong={result['wrong']} fn={result['fn']} fp={result['fp']}) "
