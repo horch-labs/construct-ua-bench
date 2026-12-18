@@ -279,6 +279,8 @@ if __name__ == "__main__":
     parser.add_argument("--reasoning-effort", default="medium",
                         choices=("none", "minimal", "low", "medium", "high"),
                         help="reasoning effort passed to LiteLLM (default: %(default)s)")
+    parser.add_argument("--max-tokens", type=int, default=32768,
+                        help="max completion tokens per request (default: %(default)s)")
     parser.add_argument("--retry-failed", action="store_true",
                         help="run again the contracts that failed before (default: skip every stored contract)")
     args = parser.parse_args()
@@ -321,6 +323,7 @@ if __name__ == "__main__":
                 images,
                 model,
                 reasoning_effort=args.reasoning_effort,
+                max_tokens=args.max_tokens,
                 drop_params=True, # TODO drops parameters that are not supported for the provided provider and warns about it, e.g. command-a-plus-05-2026 from
                                   # cohere does not support reasoning_effort => drops and warns about it
                 **llm_kwargs,
