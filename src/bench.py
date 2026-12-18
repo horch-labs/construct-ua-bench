@@ -276,6 +276,9 @@ if __name__ == "__main__":
     parser.add_argument("--wait", type=float, default=0.0, metavar="SECONDS",
                         help="minimum pause between the end of one request and the start of the next, "
                              "e.g. for rate-limited free tiers (default: %(default)s)")
+    parser.add_argument("--reasoning-effort", default="medium",
+                        choices=("none", "minimal", "low", "medium", "high"),
+                        help="reasoning effort passed to LiteLLM (default: %(default)s)")
     parser.add_argument("--retry-failed", action="store_true",
                         help="run again the contracts that failed before (default: skip every stored contract)")
     args = parser.parse_args()
@@ -317,7 +320,7 @@ if __name__ == "__main__":
                 prompt,
                 images,
                 model,
-                reasoning_effort='medium', # setting reasoning mode as `medium` is probably the most fair and cost effective option
+                reasoning_effort=args.reasoning_effort,
                 drop_params=True, # TODO drops parameters that are not supported for the provided provider and warns about it, e.g. command-a-plus-05-2026 from
                                   # cohere does not support reasoning_effort => drops and warns about it
                 **llm_kwargs,
