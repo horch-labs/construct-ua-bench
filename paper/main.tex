@@ -6,6 +6,7 @@
 \usepackage{fvextra}
 \usepackage[T1,T2A]{fontenc}
 \usepackage[ukrainian,english]{babel}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
 \graphicspath{{imgs/}}
@@ -34,7 +35,9 @@ metrics. We evaluate eight cost-effective frontier models from major providers.
 Gemini-4-hydrogen performs best with a macro F1 of 0.922, while, surprisingly, the Chinese
 models GLM-5.3-flash and DeepSeek-flash follow closely (0.860 and 0.850) at a fraction of
 its cost. Overall, performance is only weakly related to cost, and several models lose
-most of their score by omitting fields.
+most of their score by omitting fields. We publicly release both the evaluation
+code\footnote{\url{https://github.com/horch-labs/construct-ua-bench}} and the curated
+benchmark dataset\footnote{\url{https://drive.google.com/drive/folders/13lPpHatOFHesjns2aR-5LlCqpaV479rg}}.
 \end{abstract}
 
 \section{Introduction}
